@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NSE Setup Finder — Major Strategy Scanner &amp; Buy Zone Board</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b0f17;
+      color: #e2e8f0;
+    }
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f17; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+    .tab-scroll::-webkit-scrollbar { display: none; }
+    .tab-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-[#0b0f17]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/15 text-sky-400 ring-1 ring-sky-500/30">
+          <i data-lucide="radar" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-semibold tracking-tight text-slate-100 sm:text-lg">NSE Setup Finder</h1>
+            <span id="dataSourceBadge" class="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300 ring-1 ring-amber-500/30">
+              <span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+              Demo Data
+            </span>
+          </div>
+          <p id="scanSubtitle" class="text-xs text-slate-400">Midcap 150 &amp; Smallcap 250 • Major Swing Strategies</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnExportTv" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-300 transition hover:bg-emerald-500/20">
+          <i data-lucide="download" class="h-3.5 w-3.5"></i>
+          <span>Export TV List</span>
+        </button>
+        <button id="btnPlaybook" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-slate-600 hover:bg-slate-800">
+          <i data-lucide="book-open" class="h-3.5 w-3.5 text-sky-400"></i>
+          <span>Strategy Rules</span>
+        </button>
+        <button id="btnLoadData" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-sky-400">
+          <i data-lucide="upload-cloud" class="h-3.5 w-3.5"></i>
+          <span>Load setups.json</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-5">
+    <!-- Market Regime & Leading Sectors Banner -->
+    <section class="mb-5 grid grid-cols-1 gap-3 lg:grid-cols-12">
+      <!-- TradePulse Regime Control -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 lg:col-span-5">
+        <div class="mb-2.5 flex items-center justify-between">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">TradePulse Regime Gate</span>
+          <span id="regimeSizingHint" class="font-mono-num text-xs font-medium text-emerald-400">1.0x Full Size</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2" role="group" aria-label="Market regime selector">
+          <button type="button" data-regime="GREEN" class="regime-btn flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition">
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+            GREEN
+          </button>
+          <button type="button" data-regime="YELLOW" class="regime-btn flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition">
+            <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+            YELLOW
+          </button>
+          <button type="button" data-regime="RED" class="regime-btn flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition">
+            <span class="h-2 w-2 rounded-full bg-rose-400"></span>
+            RED
+          </button>
+        </div>
+        <p id="regimeNote" class="mt-2.5 text-xs text-slate-400">
+          Full breakouts &amp; EMA pullbacks active. Target entries in the 3:05–3:20 PM IST closing window.
+        </p>
+      </div>
+
+      <!-- Leading Sectors + KPI Strip -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 lg:col-span-7">
+        <div class="mb-2 flex items-center justify-between">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-400">Leading &amp; Improving RRG Sectors</span>
+          <button id="btnClearSector" type="button" class="hidden text-xs font-medium text-sky-400 hover:text-sky-300">Reset sector</button>
+        </div>
+        <div id="leadingSectorsContainer" class="mb-3.5 flex flex-wrap gap-1.5"></div>
+        <div class="grid grid-cols-2 gap-2 border-t border-slate-800/80 pt-3 sm:grid-cols-4">
+          <div>
+            <div class="text-[11px] text-slate-400">Actionable Setups</div>
+            <div id="kpiTotal" class="font-mono-num text-lg font-semibold text-slate-100">0</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400">A+ Grade Setups</div>
+            <div id="kpiGradeAPlus" class="font-mono-num text-lg font-semibold text-emerald-400">0</div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400">Breakout / Pullback</div>
+            <div class="font-mono-num text-lg font-semibold text-sky-400"><span id="kpiBreakout">0</span> / <span id="kpiPullback">0</span></div>
+          </div>
+          <div>
+            <div class="text-[11px] text-slate-400">Starred Watchlist</div>
+            <div id="kpiStarred" class="font-mono-num text-lg font-semibold text-amber-400">0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Strategy Tabs & Filters -->
+    <section class="mb-5 space-y-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-3.5">
+      <!-- Strategy Pills -->
+      <div id="strategyTabs" class="tab-scroll flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+
+      <!-- Search + Filters Row -->
+      <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12">
+        <div class="relative lg:col-span-3">
+          <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"></i>
+          <input id="searchInput" type="text" placeholder="Search symbol or industry..." class="w-full rounded-xl border border-slate-800 bg-slate-950/90 py-2 pl-9 pr-3 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none" />
+        </div>
+
+        <div class="lg:col-span-2">
+          <select id="capFilter" aria-label="Filter by market cap tier" class="w-full rounded-xl border border-slate-800 bg-slate-950/90 px-3 py-2 text-xs text-slate-200 focus:border-sky-500 focus:outline-none">
+            <option value="ALL">All Cap Tiers</option>
+            <option value="MIDCAP 150">Nifty Midcap 150</option>
+            <option value="SMALLCAP 250">Nifty Smallcap 250</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-2">
+          <select id="sortSelect" aria-label="Sort setups" class="w-full rounded-xl border border-slate-800 bg-slate-950/90 px-3 py-2 text-xs text-slate-200 focus:border-sky-500 focus:outline-none">
+            <option value="grade_desc">Sort: Setup Grade (A+ → B)</option>
+            <option value="rs_desc">Sort: RS Rank (High → Low)</option>
+            <option value="risk_asc">Sort: Tightest Stop (%)</option>
+            <option value="vol_desc">Sort: Volume Surge</option>
+            <option value="vcp_asc">Sort: Tightest VCP Coil</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col justify-center rounded-xl border border-slate-800/80 bg-slate-950/60 px-3 py-1.5 lg:col-span-2">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-slate-400">Min RS Rank</span>
+            <span id="rsValLabel" class="font-mono-num font-semibold text-sky-400">70+</span>
+          </div>
+          <input id="rsSlider" type="range" min="50" max="95" step="5" value="70" class="mt-1 h-1.5 w-full cursor-pointer" />
+        </div>
+
+        <div class="flex flex-col justify-center rounded-xl border border-slate-800/80 bg-slate-950/60 px-3 py-1.5 lg:col-span-2">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="text-slate-400">Max Stop Risk</span>
+            <span id="riskValLabel" class="font-mono-num font-semibold text-emerald-400">8.0%</span>
+          </div>
+          <input id="riskSlider" type="range" min="3" max="10" step="0.5" value="8" class="mt-1 h-1.5 w-full cursor-pointer" />
+        </div>
+
+        <div class="flex items-center justify-end gap-1.5 lg:col-span-1">
+          <button id="btnStarFilter" type="button" title="Show starred only" class="flex h-9 w-full items-center justify-center gap-1 rounded-xl border border-slate-800 bg-slate-950/90 px-2.5 text-xs font-medium text-slate-300 transition hover:border-amber-500/50 hover:text-amber-300">
+            <i data-lucide="star" class="h-3.5 w-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workspace: Setup Feed + Sticky Trade Planner -->
+    <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+      <!-- Left Column: Sector Clustering Strip + Cards/Table Feed -->
+      <section class="space-y-3 lg:col-span-8">
+        <!-- Sector Clustering Strip -->
+        <div class="rounded-2xl border border-slate-800/80 bg-slate-900/50 p-3">
+          <div class="mb-2 flex items-center justify-between">
+            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Sector Setup Clustering</span>
+            <span class="text-[11px] text-slate-500">Click a sector to filter</span>
+          </div>
+          <div id="sectorClusterStrip" class="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-5"></div>
+        </div>
+
+        <!-- Feed Header + Cards/Table View Toggle -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 id="feedHeading" class="text-sm font-semibold text-slate-200">Matching Setups</h2>
+            <span id="matchCount" class="font-mono-num rounded-md bg-slate-800/80 px-2 py-0.5 text-xs text-slate-400">0 stocks</span>
+          </div>
+          <div class="inline-flex rounded-xl border border-slate-800 bg-slate-950 p-0.5" role="group" aria-label="View mode">
+            <button id="btnViewCards" type="button" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition">
+              <i data-lucide="layout-grid" class="h-3.5 w-3.5"></i>
+              <span>Cards</span>
+            </button>
+            <button id="btnViewTable" type="button" class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition">
+              <i data-lucide="table-2" class="h-3.5 w-3.5"></i>
+              <span>Table</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="setupsList" class="space-y-3"></div>
+      </section>
+
+      <!-- Right Sticky Trade Planner, Heat Guard & Pre-Entry Checklist -->
+      <aside class="lg:col-span-4">
+        <div class="sticky top-20 space-y-3.5 rounded-2xl border border-slate-800 bg-slate-900/80 p-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <div class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Trade Planner &amp; Sizer</div>
+              <div class="mt-0.5 flex items-center gap-2">
+                <span id="plannerSymbol" class="text-lg font-bold tracking-tight text-slate-100">Select a stock</span>
+                <span id="plannerGrade" class="font-mono-num rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-bold text-emerald-300">—</span>
+              </div>
+            </div>
+            <span id="plannerBadge" class="rounded-lg bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300">—</span>
+          </div>
+
+          <!-- Open Position / Sector Conflict Alert (Hidden unless triggered) -->
+          <div id="conflictAlert" class="hidden rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11px] font-medium text-amber-200"></div>
+
+          <!-- Account & Risk Inputs -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="inputCapital" class="mb-1 block text-[11px] font-medium text-slate-400">Swing Capital (₹)</label>
+              <input id="inputCapital" type="number" min="10000" step="10000" value="500000" class="font-mono-num w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="inputRiskPct" class="mb-1 block text-[11px] font-medium text-slate-400">Base Risk / Trade (%)</label>
+              <input id="inputRiskPct" type="number" min="0.25" max="5" step="0.25" value="1.0" class="font-mono-num w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-slate-100 focus:border-sky-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Entry & Stop Override -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="inputEntry" class="mb-1 block text-[11px] font-medium text-slate-400">Entry Price (₹)</label>
+              <input id="inputEntry" type="number" step="0.05" class="font-mono-num w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-emerald-300 focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="inputStop" class="mb-1 block text-[11px] font-medium text-slate-400">Initial Stop (₹)</label>
+              <input id="inputStop" type="number" step="0.05" class="font-mono-num w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-1.5 text-xs text-rose-300 focus:border-rose-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Calculated Output Box -->
+          <div class="space-y-2 rounded-xl border border-slate-800/90 bg-slate-950/80 p-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Effective Risk (Regime Adj.)</span>
+              <span id="calcRiskRs" class="font-mono-num font-semibold text-rose-300">₹0</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Stop Distance</span>
+              <span id="calcStopPct" class="font-mono-num font-semibold text-slate-200">0.0%</span>
+            </div>
+            <div class="flex items-center justify-between border-t border-slate-800 pt-2 text-sm">
+              <span class="font-medium text-slate-300">Position Size</span>
+              <span id="calcQty" class="font-mono-num text-base font-bold text-sky-400">0 shares</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Capital Required</span>
+              <span id="calcDeployed" class="font-mono-num font-medium text-slate-200">₹0 (0%)</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 border-t border-slate-800 pt-2">
+              <div class="rounded-lg bg-emerald-500/10 px-2.5 py-1.5">
+                <div class="text-[10px] text-emerald-300/80">+2R → Move SL to BE</div>
+                <div id="calcTarget2R" class="font-mono-num text-xs font-semibold text-emerald-300">—</div>
+              </div>
+              <div class="rounded-lg bg-sky-500/10 px-2.5 py-1.5">
+                <div class="text-[10px] text-sky-300/80">3R Milestone (Keep 100%)</div>
+                <div id="calcTarget3R" class="font-mono-num text-xs font-semibold text-sky-300">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Portfolio Heat & Open Positions Guard -->
+          <div class="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Portfolio Heat Guard</span>
+              <span id="heatSummaryText" class="font-mono-num text-[11px] font-semibold text-emerald-400">2.5% → 3.5%</span>
+            </div>
+            <div class="mb-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="heatBarFill" class="h-full rounded-full bg-emerald-400 transition-all duration-200" style="width: 58%"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="inputOpenHeat" class="mb-1 block text-[10px] text-slate-400">Open Heat (%)</label>
+                <input id="inputOpenHeat" type="number" min="0" max="20" step="0.25" value="2.5" class="font-mono-num w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-slate-100 focus:border-sky-500 focus:outline-none" />
+              </div>
+              <div>
+                <label for="inputMaxHeat" class="mb-1 block text-[10px] text-slate-400">Max Heat Cap (%)</label>
+                <input id="inputMaxHeat" type="number" min="1" max="20" step="0.5" value="5.0" class="font-mono-num w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs text-slate-100 focus:border-sky-500 focus:outline-none" />
+              </div>
+            </div>
+            <div class="mt-2">
+              <label for="inputOpenSymbols" class="mb-1 block text-[10px] text-slate-400">Open Positions (comma-separated)</label>
+              <input id="inputOpenSymbols" type="text" placeholder="e.g. CUPID, TFCILTD, GABRIEL" class="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1 text-xs uppercase text-slate-200 placeholder-slate-600 focus:border-sky-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Pre-Entry 4-Tick Execution Checklist -->
+          <div class="rounded-xl border border-slate-800/80 bg-slate-950/60 p-3">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">3:10 PM Pre-Entry Gate</span>
+              <span id="checklistBadge" class="font-mono-num rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">0/4</span>
+            </div>
+            <div id="checklistItems" class="space-y-1.5 text-[11px] text-slate-300">
+              <label class="flex cursor-pointer items-center gap-2">
+                <input type="checkbox" data-check="regime" class="pre-check h-3.5 w-3.5 rounded border-slate-700 bg-slate-900 accent-emerald-500" />
+                <span>TradePulse Regime allows fresh entry</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-2">
+                <input type="checkbox" data-check="sector" class="pre-check h-3.5 w-3.5 rounded border-slate-700 bg-slate-900 accent-emerald-500" />
+                <span>Sector is Leading / Improving on RRG</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-2">
+                <input type="checkbox" data-check="trigger" class="pre-check h-3.5 w-3.5 rounded border-slate-700 bg-slate-900 accent-emerald-500" />
+                <span>Price &amp; volume holding at 3:05–3:20 PM IST</span>
+              </label>
+              <label class="flex cursor-pointer items-center gap-2">
+                <input type="checkbox" data-check="earnings" class="pre-check h-3.5 w-3.5 rounded border-slate-700 bg-slate-900 accent-emerald-500" />
+                <span>No earnings / results due in next 5 days</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="space-y-2">
+            <a id="btnOpenTradePulse" href="https://sagar786rawat-coder.github.io/tradepulse" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-semibold text-slate-950 transition hover:bg-emerald-400">
+              <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+              <span>Log Setup in TradePulse</span>
+            </a>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="btnCopyGtt" type="button" class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700">
+                <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+                <span>Copy GTT Plan</span>
+              </button>
+              <a id="btnOpenTV" href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-2 text-xs font-medium text-slate-200 transition hover:bg-slate-700">
+                <i data-lucide="candlestick-chart" class="h-3.5 w-3.5 text-sky-400"></i>
+                <span>TradingView</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Export TradingView Watchlist Modal -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl">
+      <div class="mb-3 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-100">Export TradingView Watchlist</h3>
+        <button id="closeExportModal" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+      <p class="mb-3 text-xs text-slate-400">Import this list directly into TradingView (Watchlist → Import list) to flip through charts with your NSE Buy Zone Pro indicator.</p>
+
+      <div class="mb-3 flex gap-2">
+        <button id="btnExportScopeFiltered" type="button" class="flex-1 rounded-xl border px-3 py-1.5 text-xs font-medium transition">Filtered Setups</button>
+        <button id="btnExportScopeStarred" type="button" class="flex-1 rounded-xl border px-3 py-1.5 text-xs font-medium transition">Starred Only</button>
+      </div>
+
+      <textarea id="tvExportPreview" rows="4" readonly class="font-mono-num mb-3 w-full rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs text-emerald-300 focus:outline-none"></textarea>
+
+      <div class="flex items-center justify-end gap-2">
+        <button id="btnCopyTvList" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700">
+          <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+          <span>Copy Symbols</span>
+        </button>
+        <button id="btnDownloadTvTxt" type="button" class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400">
+          <i data-lucide="download" class="h-3.5 w-3.5"></i>
+          <span>Download .txt</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load setups.json Modal -->
+  <div id="loadModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-100">Connect Your Live setups.json</h3>
+        <button id="closeLoadModal" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="jsonUrlInput" class="mb-1.5 block text-xs font-medium text-slate-300">Fetch from GitHub Pages URL</label>
+          <div class="flex gap-2">
+            <input id="jsonUrlInput" type="url" placeholder="https://sagar786rawat-coder.github.io/nse-tracker/setups.json" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 placeholder-slate-500 focus:border-sky-500 focus:outline-none" />
+            <button id="btnFetchUrl" type="button" class="shrink-0 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400">Fetch</button>
+          </div>
+        </div>
+
+        <div class="relative flex items-center py-1">
+          <div class="flex-grow border-t border-slate-800"></div>
+          <span class="mx-3 text-[11px] uppercase text-slate-500">or upload local file</span>
+          <div class="flex-grow border-t border-slate-800"></div>
+        </div>
+
+        <div>
+          <label for="jsonFileInput" class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-slate-950/60 p-5 text-center transition hover:border-sky-500/60">
+            <i data-lucide="file-json" class="mb-2 h-6 w-6 text-sky-400"></i>
+            <span class="text-xs font-medium text-slate-200">Click to select setups.json from your computer</span>
+            <span class="mt-1 text-[11px] text-slate-500">Generated by scan_stocks.py</span>
+            <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-slate-800 pt-3">
+          <button id="btnResetDemo" type="button" class="text-xs font-medium text-amber-400 hover:text-amber-300">Restore Demo Setups</button>
+          <span id="loadStatusMsg" class="text-xs text-slate-400"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Strategy Playbook Modal -->
+  <div id="playbookModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-semibold text-slate-100">Major Swing Strategies &amp; Grading Formula</h3>
+          <p class="text-xs text-slate-400">Rules-based entry criteria, volume confirmation, and 0–100 Setup Grade</p>
+        </div>
+        <button id="closePlaybookModal" type="button" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-slate-200">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs leading-relaxed text-slate-300">
+        <div class="rounded-xl border border-slate-700 bg-slate-950/80 p-3.5">
+          <div class="mb-1 font-semibold text-slate-100">Setup Quality Grade (0–100): A+ (82+) • A (68–81) • B (&lt;68)</div>
+          <p>Scores every stock across 5 weighted pillars: <strong>RS Rank</strong> (35 pts), <strong>VCP Contraction</strong> (20 pts), <strong>Volume Profile</strong> (15 pts), <strong>Tight Stop Risk %</strong> (15 pts), and <strong>Leading RRG Sector</strong> (15 pts).</p>
+        </div>
+        <div class="rounded-xl border border-emerald-500/25 bg-emerald-500/5 p-3.5">
+          <div class="mb-1 font-semibold text-emerald-300">1. VCP / Breakout Ready (Minervini Style)</div>
+          <p>Price coils tightly within 0–3.5% of a 20D/50D pivot while 10-day ATR contracts below 30-day ATR (VCP &lt; 0.85). Buy on a closing breakout above the pivot with &gt;1.5x 20D average volume. Initial stop at the 10-day base low or 1.5x ATR below pivot.</p>
+        </div>
+        <div class="rounded-xl border border-sky-500/25 bg-sky-500/5 p-3.5">
+          <div class="mb-1 font-semibold text-sky-300">2. 10/20-EMA Pullback (Low-Risk Continuation)</div>
+          <p>High Relative Strength leader (RS Rank 75+) with stacked EMAs (10 &gt; 20 &gt; 50) pulling back on dry volume (&lt;0.95x avg) to its rising 10-EMA or 20-EMA. Buy on a green reversal candle off support; initial stop just below the 5-day swing low.</p>
+        </div>
+        <div class="rounded-xl border border-violet-500/25 bg-violet-500/5 p-3.5">
+          <div class="mb-1 font-semibold text-violet-300">3. RS Momentum Leader (Sector Top Decile)</div>
+          <p>Stocks ranked in the top 15% of Relative Strength vs Nifty 500 inside RRG Leading or Improving sectors, holding tight above the 10-EMA with institutional turnover (&gt;₹5 Cr/day).</p>
+        </div>
+        <div class="rounded-xl border border-amber-500/25 bg-amber-500/5 p-3.5">
+          <div class="mb-1 font-semibold text-amber-300">4. 52-Week High / Darvas Box Breakout</div>
+          <p>Price breaks out of a clean horizontal Darvas box within 5% of its 52-week high where overhead supply is minimal. Buy within 2.5% of the box top; stop below the lower half of the box.</p>
+        </div>
+        <div class="rounded-xl border border-cyan-500/25 bg-cyan-500/5 p-3.5">
+          <div class="mb-1 font-semibold text-cyan-300">5. Pocket Pivot (Early Inside-Base Entry)</div>
+          <p>Up-day volume exceeds the largest down-day volume of the prior 10 sessions while price is still inside the base near the 10-EMA—catching institutional accumulation before the main breakout.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 right-5 z-50 translate-y-4 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-medium text-slate-100 opacity-0 shadow-xl transition duration-200"></div>
+
+  <script>
+    const DEMO_PAYLOAD = {
+      generated_at_ist: "2026-12-12T16:20:00+05:30",
+      scan_date_ist: "2026-12-12",
+      is_demo: true,
+      market_regime: { status: "GREEN", score: 8, size_multiplier: 1.0, action_mode: "FULL_SIZE" },
+      leading_sectors: ["NIFTY AUTO", "NIFTY PHARMA", "NIFTY CAPITAL GOODS", "NIFTY FIN SERVICE", "NIFTY IT"],
+      setups: [
+        {
+          symbol: "GABRIEL",
+          company: "Gabriel India Ltd.",
+          industry: "Automobile and Auto Components",
+          sector_tag: "NIFTY AUTO",
+          cap_tier: "SMALLCAP 250",
+          setup_type: "Breakout Ready",
+          strategies: ["Breakout Ready", "RS Leader"],
+          close: 486.5,
+          rs_rank: 92.4,
+          ret_20d: 11.8,
+          ret_63d: 26.4,
+          turnover_cr: 38.5,
+          vol_ratio: 1.85,
+          vcp_ratio: 0.72,
+          ema10: 474.2,
+          ema20: 462.8,
+          ema50: 438.0,
+          buy_zone: [484.0, 496.0],
+          entry_ref: 486.5,
+          initial_stop: 459.0,
+          risk_pct: 5.65,
+          target_2r: 541.5,
+          target_3r: 569.0,
+          volume_confirmed: true,
+          trigger_note: "Tight VCP (0.72) breaking out above ₹484 pivot on 1.85x volume"
+        },
+        {
+          symbol: "ACUTAAS",
+          company: "Acutaas Chemicals Ltd.",
+          industry: "Healthcare",
+          sector_tag: "NIFTY PHARMA",
+          cap_tier: "SMALLCAP 250",
+          setup_type: "EMA Pullback",
+          strategies: ["EMA Pullback", "RS Leader"],
+          close: 1218.0,
+          rs_rank: 94.1,
+          ret_20d: 9.4,
+          ret_63d: 31.2,
+          turnover_cr: 42.1,
+          vol_ratio: 0.76,
+          vcp_ratio: 0.81,
+          ema10: 1212.5,
+          ema20: 1185.0,
+          ema50: 1112.0,
+          buy_zone: [1206.0, 1236.0],
+          entry_ref: 1218.0,
+          initial_stop: 1158.0,
+          risk_pct: 4.93,
+          target_2r: 1338.0,
+          target_3r: 1398.0,
+          volume_confirmed: false,
+          trigger_note: "Quiet dry-volume pullback (0.76x) holding rising 10-EMA support"
+        },
+        {
+          symbol: "KPIL",
+          company: "Kalpataru Projects International",
+          industry: "Capital Goods",
+          sector_tag: "NIFTY CAPITAL GOODS",
+          cap_tier: "MIDCAP 150",
+          setup_type: "Darvas / 52W",
+          strategies: ["Darvas / 52W", "Breakout Ready"],
+          close: 1342.0,
+          rs_rank: 89.6,
+          ret_20d: 10.2,
+          ret_63d: 24.1,
+          turnover_cr: 94.0,
+          vol_ratio: 1.68,
+          vcp_ratio: 0.78,
+          ema10: 1316.0,
+          ema20: 1288.5,
+          ema50: 1221.0,
+          buy_zone: [1338.0, 1371.0],
+          entry_ref: 1342.0,
+          initial_stop: 1272.0,
+          risk_pct: 5.22,
+          target_2r: 1482.0,
+          target_3r: 1552.0,
+          volume_confirmed: true,
+          trigger_note: "Clean 6-week Darvas box breakout near 52W high on 1.68x vol"
+        },
+        {
+          symbol: "COFORGE",
+          company: "Coforge Ltd.",
+          industry: "Information Technology",
+          sector_tag: "NIFTY IT",
+          cap_tier: "MIDCAP 150",
+          setup_type: "Pocket Pivot",
+          strategies: ["Pocket Pivot", "EMA Pullback"],
+          close: 7640.0,
+          rs_rank: 86.2,
+          ret_20d: 7.5,
+          ret_63d: 19.8,
+          turnover_cr: 215.4,
+          vol_ratio: 1.48,
+          vcp_ratio: 0.79,
+          ema10: 7580.0,
+          ema20: 7465.0,
+          ema50: 7190.0,
+          buy_zone: [7580.0, 7725.0],
+          entry_ref: 7640.0,
+          initial_stop: 7340.0,
+          risk_pct: 3.93,
+          target_2r: 8240.0,
+          target_3r: 8540.0,
+          volume_confirmed: true,
+          trigger_note: "Pocket Pivot inside tight base off 10-EMA; main pivot at ₹7,760"
+        },
+        {
+          symbol: "KARURVYSYA",
+          company: "Karur Vysya Bank Ltd.",
+          industry: "Financial Services",
+          sector_tag: "NIFTY FIN SERVICE",
+          cap_tier: "SMALLCAP 250",
+          setup_type: "Breakout Ready",
+          strategies: ["Breakout Ready", "Darvas / 52W"],
+          close: 238.4,
+          rs_rank: 84.5,
+          ret_20d: 8.1,
+          ret_63d: 18.4,
+          turnover_cr: 68.2,
+          vol_ratio: 1.32,
+          vcp_ratio: 0.69,
+          ema10: 233.1,
+          ema20: 229.0,
+          ema50: 219.5,
+          buy_zone: [240.0, 246.0],
+          entry_ref: 240.0,
+          initial_stop: 227.5,
+          risk_pct: 5.21,
+          target_2r: 265.0,
+          target_3r: 277.5,
+          volume_confirmed: false,
+          trigger_note: "Ultra-tight coil (VCP 0.69) 0.7% below ₹240 pivot; watch 3:10 PM close"
+        },
+        {
+          symbol: "AJANTPHARM",
+          company: "Ajanta Pharma Ltd.",
+          industry: "Healthcare",
+          sector_tag: "NIFTY PHARMA",
+          cap_tier: "MIDCAP 150",
+          setup_type: "EMA Pullback",
+          strategies: ["EMA Pullback", "RS Leader"],
+          close: 3185.0,
+          rs_rank: 88.0,
+          ret_20d: 6.9,
+          ret_63d: 22.3,
+          turnover_cr: 54.6,
+          vol_ratio: 0.82,
+          vcp_ratio: 0.84,
+          ema10: 3172.0,
+          ema20: 3130.0,
+          ema50: 2995.0,
+          buy_zone: [3140.0, 3220.0],
+          entry_ref: 3185.0,
+          initial_stop: 3045.0,
+          risk_pct: 4.4,
+          target_2r: 3465.0,
+          target_3r: 3605.0,
+          volume_confirmed: false,
+          trigger_note: "Low-volume pullback to 10-EMA inside Leading Pharma sector"
+        },
+        {
+          symbol: "CUMMINSIND",
+          company: "Cummins India Ltd.",
+          industry: "Capital Goods",
+          sector_tag: "NIFTY CAPITAL GOODS",
+          cap_tier: "MIDCAP 150",
+          setup_type: "RS Leader",
+          strategies: ["RS Leader", "Pocket Pivot"],
+          close: 3680.0,
+          rs_rank: 91.2,
+          ret_20d: 12.6,
+          ret_63d: 27.9,
+          turnover_cr: 184.0,
+          vol_ratio: 1.54,
+          vcp_ratio: 0.83,
+          ema10: 3610.0,
+          ema20: 3530.0,
+          ema50: 3390.0,
+          buy_zone: [3650.0, 3740.0],
+          entry_ref: 3680.0,
+          initial_stop: 3495.0,
+          risk_pct: 5.03,
+          target_2r: 4050.0,
+          target_3r: 4235.0,
+          volume_confirmed: true,
+          trigger_note: "Top-decile RS leader resuming trend with 1.54x institutional volume"
+        },
+        {
+          symbol: "EXIDEIND",
+          company: "Exide Industries Ltd.",
+          industry: "Automobile and Auto Components",
+          sector_tag: "NIFTY AUTO",
+          cap_tier: "MIDCAP 150",
+          setup_type: "Extended",
+          strategies: ["Extended"],
+          close: 542.0,
+          rs_rank: 95.8,
+          ret_20d: 19.4,
+          ret_63d: 34.0,
+          turnover_cr: 142.0,
+          vol_ratio: 1.92,
+          vcp_ratio: 1.18,
+          ema10: 506.0,
+          ema20: 488.0,
+          ema50: 451.0,
+          buy_zone: null,
+          entry_ref: 542.0,
+          initial_stop: 488.0,
+          risk_pct: 9.96,
+          target_2r: null,
+          target_3r: null,
+          volume_confirmed: true,
+          trigger_note: "Extended +11.1% above 20-EMA — do not chase; wait for 10/20-EMA pullback"
+        }
+      ]
+    };
+
+    const STRATEGY_LIST = [
+      { id: "ALL", label: "All Actionable", icon: "layers" },
+      { id: "Breakout Ready", label: "Breakout / VCP", icon: "trending-up" },
+      { id: "EMA Pullback", label: "10/20-EMA Pullback", icon: "git-pull-request-arrow" },
+      { id: "RS Leader", label: "RS Leaders", icon: "flame" },
+      { id: "Darvas / 52W", label: "52W / Darvas Box", icon: "box" },
+      { id: "Pocket Pivot", label: "Pocket Pivot", icon: "zap" },
+      { id: "Extended", label: "Extended (Wait)", icon: "clock" }
+    ];
+
+    const TRADEPULSE_BASE = "https://sagar786rawat-coder.github.io/tradepulse";
+
+    const state = {
+      isDemo: true,
+      scanDate: DEMO_PAYLOAD.scan_date_ist,
+      regime: DEMO_PAYLOAD.market_regime.status,
+      leadingSectors: [...DEMO_PAYLOAD.leading_sectors],
+      setups: [...DEMO_PAYLOAD.setups],
+      selectedStrategy: "ALL",
+      selectedSector: null,
+      capTier: "ALL",
+      sortBy: "grade_desc",
+      viewMode: "cards",
+      exportScope: "filtered",
+      minRs: 70,
+      maxRisk: 8.0,
+      search: "",
+      starredOnly: false,
+      starred: loadStorageSet("nse_setup_finder_starred", ["GABRIEL", "ACUTAAS"]),
+      checklists: loadStorageObj("nse_setup_finder_checklists", {}),
+      openHeat: loadStorageNum("nse_setup_finder_open_heat", 2.5),
+      maxHeat: loadStorageNum("nse_setup_finder_max_heat", 6.0),
+      openSymbolsRaw: loadStorageStr("nse_setup_finder_open_symbols", ""),
+      activeSymbol: DEMO_PAYLOAD.setups[0].symbol
+    };
+
+    function loadStorageSet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? new Set(JSON.parse(raw)) : new Set(fallback);
+      } catch {
+        return new Set(fallback);
+      }
+    }
+
+    function loadStorageObj(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function loadStorageNum(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        const n = parseFloat(raw);
+        return Number.isFinite(n) ? n : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function loadStorageStr(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw !== null ? raw : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function saveStorage(key, val) {
+      try {
+        localStorage.setItem(key, typeof val === "string" ? val : JSON.stringify(val));
+      } catch {
+        // Ignore storage restrictions
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-4");
+      el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.classList.remove("opacity-100", "translate-y-0");
+        el.classList.add("opacity-0", "translate-y-4");
+      }, 2600);
+    }
+
+    function formatINR(num) {
+      if (num === null || num === undefined || Number.isNaN(num)) return "—";
+      return "₹" + Number(num).toLocaleString("en-IN", { maximumFractionDigits: 2 });
+    }
+
+    function isLeadingSectorMatch(item, leadingSectors) {
+      if (!leadingSectors || !leadingSectors.length) return true;
+      const hay = `${item.sector_tag || ""} ${item.industry || ""}`.toUpperCase();
+      return leadingSectors.some((sec) => {
+        const clean = sec.replace("NIFTY ", "").toUpperCase();
+        return hay.includes(clean) || hay.includes(sec.toUpperCase());
+      });
+    }
+
+    function computeSetupScore(s, leadingSectors) {
+      if (s.setup_type === "Extended") {
+        return { score: 45, grade: "WAIT" };
+      }
+      // 1. RS Rank (0-35 pts)
+      const rsPts = Math.min(35, Math.max(0, ((s.rs_rank || 60) - 60) * 1.0));
+      // 2. VCP Tightness (0-20 pts)
+      const vcp = s.vcp_ratio || 1.0;
+      const vcpPts = vcp <= 0.75 ? 20 : vcp <= 0.85 ? 15 : vcp <= 0.95 ? 8 : 2;
+      // 3. Volume Profile (0-15 pts)
+      const vol = s.vol_ratio || 1.0;
+      let volPts = 7;
+      if (s.setup_type === "EMA Pullback") {
+        volPts = vol <= 0.9 ? 15 : vol <= 1.1 ? 10 : 5;
+      } else {
+        volPts = vol >= 1.5 ? 15 : vol >= 1.2 ? 11 : 6;
+      }
+      // 4. Stop Risk % (0-15 pts)
+      const rk = s.risk_pct || 8.0;
+      const riskPts = rk <= 4.5 ? 15 : rk <= 6.0 ? 11 : rk <= 7.5 ? 6 : 0;
+      // 5. Leading Sector Alignment (0-15 pts)
+      const secPts = isLeadingSectorMatch(s, leadingSectors) ? 15 : 5;
+
+      const total = Math.round(rsPts + vcpPts + volPts + riskPts + secPts);
+      const isStage2 = s.stage2 !== false;
+      const isEliteRS = (s.rs_rank || 0) >= 88;
+      const grade = (total >= 82 && isEliteRS && isStage2) ? "A+" : total >= 68 ? "A" : "B";
+      return { score: total, grade };
+    }
+
+    function getGradeBadgeClass(grade) {
+      if (grade === "A+") return "bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-500/40";
+      if (grade === "A") return "bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40";
+      if (grade === "WAIT") return "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30";
+      return "bg-slate-800 text-slate-300 ring-1 ring-slate-700";
+    }
+
+    function normalizeScannerPayload(raw) {
+      const leadingSectors = Array.isArray(raw.leading_sectors) ? raw.leading_sectors : [];
+      const list = [];
+      const pushBucket = (arr, defaultType) => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach((item) => {
+          const stype = item.setup_type || defaultType;
+          const strats = Array.isArray(item.strategies) ? [...item.strategies] : [stype];
+          if ((item.rs_rank || 0) >= 85 && stype !== "Extended" && !strats.includes("RS Leader")) {
+            strats.push("RS Leader");
+          }
+          if (stype === "Breakout Ready" && (item.vcp_ratio || 1) <= 0.8 && !strats.includes("Darvas / 52W")) {
+            strats.push("Darvas / 52W");
+          }
+          const enriched = {
+            ...item,
+            setup_type: stype,
+            strategies: strats,
+            sector_tag: item.sector_tag || (item.industry ? item.industry.toUpperCase() : "NSE")
+          };
+          const { score, grade } = computeSetupScore(enriched, leadingSectors);
+          enriched.setup_score = score;
+          enriched.setup_grade = grade;
+          list.push(enriched);
+        });
+      };
+
+      if (Array.isArray(raw.setups)) {
+        pushBucket(raw.setups, "Breakout Ready");
+      } else {
+        pushBucket(raw.breakout_ready, "Breakout Ready");
+        pushBucket(raw.ema_pullback, "EMA Pullback");
+        pushBucket(raw.extended_watchlist, "Extended");
+      }
+
+      return {
+        isDemo: Boolean(raw.is_demo),
+        scanDate: raw.scan_date_ist || new Date().toISOString().slice(0, 10),
+        regime: (raw.market_regime && raw.market_regime.status) || "GREEN",
+        leadingSectors,
+        setups: list
+      };
+    }
+
+    function applyPayload(normalized, sourceLabel) {
+      state.isDemo = normalized.isDemo;
+      state.scanDate = normalized.scanDate;
+      state.regime = normalized.regime;
+      state.leadingSectors = normalized.leadingSectors;
+      state.setups = normalized.setups;
+      state.selectedSector = null;
+
+      const filtered = getFilteredSetups();
+      if (filtered.length > 0) {
+        state.activeSymbol = filtered[0].symbol;
+      } else if (state.setups.length > 0) {
+        state.activeSymbol = state.setups[0].symbol;
+      }
+
+      const badge = document.getElementById("dataSourceBadge");
+      if (state.isDemo) {
+        badge.className = "inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300 ring-1 ring-amber-500/30";
+        badge.innerHTML = '<span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>Demo Data';
+      } else {
+        badge.className = "inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300 ring-1 ring-emerald-500/30";
+        badge.innerHTML = `<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>${sourceLabel || "Live EOD"}`;
+      }
+      document.getElementById("scanSubtitle").textContent = `Scan Date: ${state.scanDate} • Midcap 150 & Smallcap 250`;
+      renderAll();
+      syncPlannerFromActive();
+    }
+
+    function getRegimeMultiplier() {
+      if (state.regime === "GREEN") return 1.0;
+      if (state.regime === "YELLOW") return 0.5;
+      return 0.0;
+    }
+
+    function getFilteredSetups() {
+      const q = state.search.trim().toLowerCase();
+      return state.setups
+        .filter((s) => {
+          if (state.selectedStrategy === "ALL") {
+            if (s.setup_type === "Extended") return false;
+          } else {
+            const strats = s.strategies || [s.setup_type];
+            if (!strats.includes(state.selectedStrategy)) return false;
+          }
+          if (state.selectedSector) {
+            const hay = `${s.sector_tag || ""} ${s.industry || ""}`.toUpperCase();
+            const needle = state.selectedSector.replace("NIFTY ", "").toUpperCase();
+            if (!hay.includes(needle) && !hay.includes(state.selectedSector.toUpperCase())) return false;
+          }
+          if (state.capTier !== "ALL" && s.cap_tier !== state.capTier) return false;
+          if ((s.rs_rank || 0) < state.minRs) return false;
+          if (s.setup_type !== "Extended" && (s.risk_pct || 0) > state.maxRisk) return false;
+          if (state.starredOnly && !state.starred.has(s.symbol)) return false;
+          if (q) {
+            const text = `${s.symbol} ${s.company} ${s.industry} ${s.trigger_note}`.toLowerCase();
+            if (!text.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (state.sortBy === "grade_desc") return (b.setup_score || 0) - (a.setup_score || 0) || (b.rs_rank || 0) - (a.rs_rank || 0);
+          if (state.sortBy === "risk_asc") return (a.risk_pct || 99) - (b.risk_pct || 99);
+          if (state.sortBy === "vol_desc") return (b.vol_ratio || 0) - (a.vol_ratio || 0);
+          if (state.sortBy === "vcp_asc") return (a.vcp_ratio || 9) - (b.vcp_ratio || 9);
+          return (b.rs_rank || 0) - (a.rs_rank || 0);
+        });
+    }
+
+    function getStrategyBadgeClass(type) {
+      switch (type) {
+        case "Breakout Ready": return "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30";
+        case "EMA Pullback": return "bg-sky-500/15 text-sky-300 ring-1 ring-sky-500/30";
+        case "RS Leader": return "bg-violet-500/15 text-violet-300 ring-1 ring-violet-500/30";
+        case "Darvas / 52W": return "bg-amber-500/15 text-amber-300 ring-1 ring-amber-500/30";
+        case "Pocket Pivot": return "bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-500/30";
+        default: return "bg-slate-700/60 text-slate-300 ring-1 ring-slate-600/50";
+      }
+    }
+
+    function renderRegime() {
+      const hint = document.getElementById("regimeSizingHint");
+      const note = document.getElementById("regimeNote");
+
+      if (state.regime === "GREEN") {
+        hint.textContent = "1.0x Full Size";
+        hint.className = "font-mono-num text-xs font-medium text-emerald-400";
+        note.textContent = "Full breakouts & EMA pullbacks active. Target entries in the 3:05–3:20 PM IST closing window.";
+      } else if (state.regime === "YELLOW") {
+        hint.textContent = "0.5x Half Size";
+        hint.className = "font-mono-num text-xs font-medium text-amber-400";
+        note.textContent = "Caution regime: halve position sizes and focus strictly on top 1–2 Leading RRG sectors.";
+      } else {
+        hint.textContent = "0.0x Watchlist Only";
+        hint.className = "font-mono-num text-xs font-medium text-rose-400";
+        note.textContent = "Defensive RED regime: track RS leaders for the next uptrend; avoid fresh breakout deployment.";
+      }
+
+      document.querySelectorAll(".regime-btn").forEach((btn) => {
+        const r = btn.getAttribute("data-regime");
+        const active = r === state.regime;
+        if (r === "GREEN") {
+          btn.className = active
+            ? "regime-btn flex items-center justify-center gap-1.5 rounded-xl border border-emerald-500/60 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-300"
+            : "regime-btn flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs font-semibold text-slate-400 hover:border-slate-700";
+        } else if (r === "YELLOW") {
+          btn.className = active
+            ? "regime-btn flex items-center justify-center gap-1.5 rounded-xl border border-amber-500/60 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-300"
+            : "regime-btn flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs font-semibold text-slate-400 hover:border-slate-700";
+        } else {
+          btn.className = active
+            ? "regime-btn flex items-center justify-center gap-1.5 rounded-xl border border-rose-500/60 bg-rose-500/15 px-3 py-2 text-xs font-semibold text-rose-300"
+            : "regime-btn flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-xs font-semibold text-slate-400 hover:border-slate-700";
+        }
+      });
+
+      recalculateSizer();
+    }
+
+    function renderLeadingSectors() {
+      const container = document.getElementById("leadingSectorsContainer");
+      const clearBtn = document.getElementById("btnClearSector");
+      clearBtn.classList.toggle("hidden", !state.selectedSector);
+
+      if (!state.leadingSectors.length) {
+        container.innerHTML = '<span class="text-xs text-slate-500">All NSE sectors active</span>';
+        return;
+      }
+
+      container.innerHTML = state.leadingSectors
+        .map((sec) => {
+          const active = state.selectedSector === sec;
+          const cls = active
+            ? "bg-sky-500 text-slate-950 font-semibold"
+            : "bg-slate-800/80 text-slate-300 hover:bg-slate-700/80";
+          return `<button type="button" data-sector="${sec}" class="sector-pill rounded-lg px-2.5 py-1 text-[11px] transition ${cls}">${sec}</button>`;
+        })
+        .join("");
+
+      container.querySelectorAll(".sector-pill").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sec = btn.getAttribute("data-sector");
+          state.selectedSector = state.selectedSector === sec ? null : sec;
+          renderAll();
+        });
+      });
+    }
+
+    function renderSectorClustering() {
+      const container = document.getElementById("sectorClusterStrip");
+      const actionable = state.setups.filter((s) => s.setup_type !== "Extended");
+      const counts = {};
+      actionable.forEach((s) => {
+        const key = s.sector_tag || s.industry || "OTHER";
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const maxCount = entries.length ? entries[0][1] : 1;
+
+      if (!entries.length) {
+        container.innerHTML = '<div class="col-span-full text-xs text-slate-500">No active sector clusters.</div>';
+        return;
+      }
+
+      container.innerHTML = entries
+        .map(([sec, count]) => {
+          const active = state.selectedSector === sec;
+          const pct = Math.round((count / maxCount) * 100);
+          const shortName = sec.replace("NIFTY ", "");
+          return `
+            <button type="button" data-cluster-sec="${sec}" class="cluster-btn rounded-xl border p-2 text-left transition ${active ? "border-sky-500/70 bg-sky-500/10" : "border-slate-800 bg-slate-950/70 hover:border-slate-700"}">
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="truncate font-medium text-slate-200">${shortName}</span>
+                <span class="font-mono-num font-bold text-sky-400">${count}</span>
+              </div>
+              <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                <div class="h-full rounded-full bg-sky-400" style="width:${pct}%"></div>
+              </div>
+            </button>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll(".cluster-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const sec = btn.getAttribute("data-cluster-sec");
+          state.selectedSector = state.selectedSector === sec ? null : sec;
+          renderAll();
+        });
+      });
+    }
+
+    function renderStrategyTabs() {
+      const container = document.getElementById("strategyTabs");
+      container.innerHTML = STRATEGY_LIST.map((st) => {
+        const active = state.selectedStrategy === st.id;
+        const count = state.setups.filter((s) => {
+          if (st.id === "ALL") return s.setup_type !== "Extended";
+          return (s.strategies || [s.setup_type]).includes(st.id);
+        }).length;
+        const cls = active
+          ? "bg-sky-500/20 text-sky-300 ring-1 ring-sky-500/40"
+          : "bg-slate-950/70 text-slate-400 hover:bg-slate-800 hover:text-slate-200";
+        return `
+          <button type="button" data-strategy="${st.id}" class="strategy-tab inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${cls}">
+            <i data-lucide="${st.icon}" class="h-3.5 w-3.5"></i>
+            <span>${st.label}</span>
+            <span class="font-mono-num rounded-md bg-slate-900/80 px-1.5 py-0.5 text-[10px]">${count}</span>
+          </button>`;
+      }).join("");
+
+      container.querySelectorAll(".strategy-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedStrategy = btn.getAttribute("data-strategy");
+          renderAll();
+        });
+      });
+    }
+
+    function renderViewToggle() {
+      const cardsBtn = document.getElementById("btnViewCards");
+      const tableBtn = document.getElementById("btnViewTable");
+      const activeCls = "bg-slate-800 text-sky-300";
+      const idleCls = "text-slate-400 hover:text-slate-200";
+      cardsBtn.className = `inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition ${state.viewMode === "cards" ? activeCls : idleCls}`;
+      tableBtn.className = `inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-medium transition ${state.viewMode === "table" ? activeCls : idleCls}`;
+    }
+
+    function renderKPIs() {
+      const actionable = state.setups.filter((s) => s.setup_type !== "Extended");
+      const aPlus = actionable.filter((s) => s.setup_grade === "A+");
+      const breakouts = state.setups.filter((s) => (s.strategies || [s.setup_type]).includes("Breakout Ready"));
+      const pullbacks = state.setups.filter((s) => (s.strategies || [s.setup_type]).includes("EMA Pullback"));
+      document.getElementById("kpiTotal").textContent = actionable.length;
+      document.getElementById("kpiGradeAPlus").textContent = aPlus.length;
+      document.getElementById("kpiBreakout").textContent = breakouts.length;
+      document.getElementById("kpiPullback").textContent = pullbacks.length;
+      document.getElementById("kpiStarred").textContent = state.starred.size;
+    }
+
+    function buildRangeBar(s) {
+      if (!s.buy_zone || !s.initial_stop || !s.target_2r) {
+        return `<div class="mt-2.5 rounded-lg bg-slate-950/70 px-3 py-2 text-[11px] text-amber-300/90">${s.trigger_note}</div>`;
+      }
+      const minP = s.initial_stop * 0.99;
+      const maxP = s.target_2r * 1.01;
+      const span = Math.max(maxP - minP, 1);
+      const pct = (v) => Math.max(0, Math.min(100, ((v - minP) / span) * 100));
+
+      const stopPos = pct(s.initial_stop);
+      const buyStart = pct(s.buy_zone[0]);
+      const buyEnd = pct(s.buy_zone[1]);
+      const closePos = pct(s.close);
+      const targetPos = pct(s.target_2r);
+
+      return `
+        <div class="mt-3 rounded-xl border border-slate-800/80 bg-slate-950/70 p-2.5">
+          <div class="mb-1.5 flex items-center justify-between text-[11px]">
+            <span class="text-rose-300">SL <strong class="font-mono-num">${formatINR(s.initial_stop)}</strong></span>
+            <span class="text-emerald-300">Buy Zone <strong class="font-mono-num">${formatINR(s.buy_zone[0])} – ${formatINR(s.buy_zone[1])}</strong></span>
+            <span class="text-sky-300">2R <strong class="font-mono-num">${formatINR(s.target_2r)}</strong></span>
+          </div>
+          <div class="relative h-2 w-full rounded-full bg-slate-800">
+            <div class="absolute top-0 h-2 rounded-full bg-emerald-500/45" style="left:${buyStart}%;width:${Math.max(buyEnd - buyStart, 4)}%"></div>
+            <div class="absolute -top-0.5 h-3 w-1 rounded-full bg-rose-400" style="left:${stopPos}%"></div>
+            <div class="absolute -top-0.5 h-3 w-1 rounded-full bg-sky-400" style="left:${targetPos}%"></div>
+            <div class="absolute -top-1 h-4 w-1.5 -translate-x-1/2 rounded-full bg-white shadow" style="left:${closePos}%" title="Close: ${formatINR(s.close)}"></div>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-400">
+            <span>${s.trigger_note}</span>
+            <span class="font-mono-num shrink-0 pl-2 text-slate-300">Risk ${s.risk_pct}%</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSetupsList() {
+      const filtered = getFilteredSetups();
+      const container = document.getElementById("setupsList");
+      document.getElementById("matchCount").textContent = `${filtered.length} stock${filtered.length === 1 ? "" : "s"}`;
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-800 bg-slate-900/40 p-8 text-center">
+            <p class="text-sm font-medium text-slate-300">No stocks match your current filters.</p>
+            <p class="mt-1 text-xs text-slate-500">Try lowering Min RS Rank, widening Max Stop Risk, or clearing the sector filter.</p>
+          </div>
+        `;
+        return;
+      }
+
+      if (state.viewMode === "table") {
+        container.innerHTML = `
+          <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/70">
+            <table class="w-full border-collapse text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 bg-slate-950/80 text-[11px] uppercase tracking-wider text-slate-400">
+                  <th class="px-3 py-2.5">Grade</th>
+                  <th class="px-3 py-2.5">Symbol</th>
+                  <th class="px-3 py-2.5">Setup</th>
+                  <th class="px-3 py-2.5 text-right">RS</th>
+                  <th class="px-3 py-2.5 text-right">Close</th>
+                  <th class="px-3 py-2.5">Buy Zone</th>
+                  <th class="px-3 py-2.5 text-right">SL (Risk)</th>
+                  <th class="px-3 py-2.5 text-right">Vol / VCP</th>
+                  <th class="px-3 py-2.5 text-right">Links</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/70">
+                ${filtered
+                  .map((s) => {
+                    const isSelected = state.activeSymbol === s.symbol;
+                    const isStarred = state.starred.has(s.symbol);
+                    const tvUrl = s.tradingview_url || `https://www.tradingview.com/chart/?symbol=NSE:${s.symbol}`;
+                    const scrUrl = s.screener_url || `https://www.screener.in/company/${s.symbol}/consolidated/`;
+                    const bz = s.buy_zone ? `${formatINR(s.buy_zone[0])}–${formatINR(s.buy_zone[1])}` : "Extended";
+                    return `
+                      <tr data-symbol="${s.symbol}" class="setup-card cursor-pointer transition ${isSelected ? "bg-sky-500/10" : "hover:bg-slate-800/50"}">
+                        <td class="px-3 py-2.5">
+                          <span class="font-mono-num inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-bold ${getGradeBadgeClass(s.setup_grade)}">${s.setup_grade}</span>
+                        </td>
+                        <td class="px-3 py-2.5">
+                          <div class="font-semibold text-slate-100">${s.symbol}</div>
+                          <div class="text-[10px] text-slate-500">${(s.sector_tag || "").replace("NIFTY ", "")}</div>
+                        </td>
+                        <td class="px-3 py-2.5">
+                          <span class="rounded-md px-2 py-0.5 text-[10px] font-semibold ${getStrategyBadgeClass(s.setup_type)}">${s.setup_type}</span>
+                        </td>
+                        <td class="font-mono-num px-3 py-2.5 text-right font-semibold text-sky-300">${s.rs_rank}</td>
+                        <td class="font-mono-num px-3 py-2.5 text-right text-slate-100">${formatINR(s.close)}</td>
+                        <td class="font-mono-num px-3 py-2.5 text-[11px] text-emerald-300">${bz}</td>
+                        <td class="font-mono-num px-3 py-2.5 text-right text-rose-300">${formatINR(s.initial_stop)} <span class="text-[10px] text-slate-400">(${s.risk_pct}%)</span></td>
+                        <td class="font-mono-num px-3 py-2.5 text-right text-slate-300">${s.vol_ratio}x / ${s.vcp_ratio}</td>
+                        <td class="px-3 py-2.5 text-right">
+                          <div class="inline-flex items-center gap-2">
+                            <a href="${tvUrl}" target="_blank" rel="noopener noreferrer" class="stop-prop text-sky-400 hover:text-sky-300" title="TradingView">TV</a>
+                            <a href="${scrUrl}" target="_blank" rel="noopener noreferrer" class="stop-prop text-slate-400 hover:text-slate-200" title="Screener.in">Scr</a>
+                            <button type="button" data-star="${s.symbol}" class="star-btn ${isStarred ? "text-amber-400" : "text-slate-500 hover:text-slate-300"}" aria-label="Star">
+                              <i data-lucide="star" class="h-3.5 w-3.5 ${isStarred ? "fill-amber-400" : ""}"></i>
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } else {
+        container.innerHTML = filtered
+          .map((s) => {
+            const isSelected = state.activeSymbol === s.symbol;
+            const isStarred = state.starred.has(s.symbol);
+            const cardBorder = isSelected
+              ? "border-sky-500/70 bg-slate-900/95 ring-1 ring-sky-500/30"
+              : "border-slate-800 bg-slate-900/60 hover:border-slate-700";
+            const tvUrl = s.tradingview_url || `https://www.tradingview.com/chart/?symbol=NSE:${s.symbol}`;
+            const scrUrl = s.screener_url || `https://www.screener.in/company/${s.symbol}/consolidated/`;
+
+            return `
+              <article data-symbol="${s.symbol}" class="setup-card cursor-pointer rounded-2xl border p-4 transition ${cardBorder}">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="font-mono-num rounded-md px-1.5 py-0.5 text-[11px] font-bold ${getGradeBadgeClass(s.setup_grade)}">${s.setup_grade} (${s.setup_score})</span>
+                      <span class="text-base font-bold tracking-tight text-slate-100">${s.symbol}</span>
+                      <span class="rounded-md px-2 py-0.5 text-[11px] font-semibold ${getStrategyBadgeClass(s.setup_type)}">${s.setup_type}</span>
+                      <span class="rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] font-medium text-slate-400">${s.cap_tier || "NSE"}</span>
+                      ${s.volume_confirmed ? '<span class="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">Vol Surge</span>' : ""}
+                    </div>
+                    <div class="mt-0.5 text-xs text-slate-400">${s.company || s.symbol} • ${s.industry || "NSE"}</div>
+                  </div>
+
+                  <div class="flex items-center gap-2">
+                    <div class="text-right">
+                      <div class="font-mono-num text-base font-bold text-slate-100">${formatINR(s.close)}</div>
+                      <div class="font-mono-num text-[11px] text-emerald-400">20D +${s.ret_20d}%</div>
+                    </div>
+                    <button type="button" data-star="${s.symbol}" aria-label="Toggle watchlist star" class="star-btn rounded-lg p-1.5 transition ${isStarred ? "bg-amber-500/15 text-amber-400" : "text-slate-500 hover:bg-slate-800 hover:text-slate-300"}">
+                      <i data-lucide="star" class="h-4 w-4 ${isStarred ? "fill-amber-400" : ""}"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="mt-3 grid grid-cols-4 gap-2 text-center">
+                  <div class="rounded-lg bg-slate-950/60 px-2 py-1.5">
+                    <div class="text-[10px] text-slate-500">RS Rank</div>
+                    <div class="font-mono-num text-xs font-semibold text-sky-300">${s.rs_rank}</div>
+                  </div>
+                  <div class="rounded-lg bg-slate-950/60 px-2 py-1.5">
+                    <div class="text-[10px] text-slate-500">Vol Ratio</div>
+                    <div class="font-mono-num text-xs font-semibold ${s.vol_ratio >= 1.5 ? "text-emerald-300" : "text-slate-200"}">${s.vol_ratio}x</div>
+                  </div>
+                  <div class="rounded-lg bg-slate-950/60 px-2 py-1.5">
+                    <div class="text-[10px] text-slate-500">VCP Coil</div>
+                    <div class="font-mono-num text-xs font-semibold ${s.vcp_ratio <= 0.85 ? "text-emerald-300" : "text-slate-200"}">${s.vcp_ratio}</div>
+                  </div>
+                  <div class="rounded-lg bg-slate-950/60 px-2 py-1.5">
+                    <div class="text-[10px] text-slate-500">20D Turn.</div>
+                    <div class="font-mono-num text-xs font-semibold text-slate-200">₹${s.turnover_cr} Cr</div>
+                  </div>
+                </div>
+
+                ${buildRangeBar(s)}
+
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/70 pt-2.5 text-[11px]">
+                  <div class="font-mono-num text-slate-400">
+                    EMA 10/20/50: <span class="text-slate-300">${s.ema10} / ${s.ema20} / ${s.ema50}</span>${s.stage2 ? ' <span class="ml-1.5 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">Stage 2</span>' : ''}${typeof s.ud_vol_ratio === "number" ? ` <span class="ml-1 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] ${s.ud_vol_ratio >= 1.35 ? "text-sky-300" : "text-slate-400"}">U/D ${s.ud_vol_ratio.toFixed(2)}x</span>` : ""}
+                  </div>
+                  <div class="flex items-center gap-3">
+                    <a href="${tvUrl}" target="_blank" rel="noopener noreferrer" class="stop-prop inline-flex items-center gap-1 font-medium text-sky-400 hover:text-sky-300">
+                      <span>TradingView</span>
+                      <i data-lucide="external-link" class="h-3 w-3"></i>
+                    </a>
+                    <a href="${scrUrl}" target="_blank" rel="noopener noreferrer" class="stop-prop inline-flex items-center gap-1 font-medium text-slate-300 hover:text-slate-100">
+                      <span>Screener</span>
+                      <i data-lucide="external-link" class="h-3 w-3"></i>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      container.querySelectorAll(".setup-card").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (e.target.closest(".stop-prop") || e.target.closest(".star-btn")) return;
+          state.activeSymbol = card.getAttribute("data-symbol");
+          renderSetupsList();
+          syncPlannerFromActive();
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+
+      container.querySelectorAll(".star-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const sym = btn.getAttribute("data-star");
+          if (state.starred.has(sym)) {
+            state.starred.delete(sym);
+          } else {
+            state.starred.add(sym);
+          }
+          saveStorage("nse_setup_finder_starred", [...state.starred]);
+          renderKPIs();
+          renderSetupsList();
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+    }
+
+    function syncChecklistUI(symbol) {
+      const saved = state.checklists[symbol] || {};
+      let checkedCount = 0;
+      document.querySelectorAll(".pre-check").forEach((cb) => {
+        const key = cb.getAttribute("data-check");
+        cb.checked = Boolean(saved[key]);
+        if (cb.checked) checkedCount++;
+      });
+      const badge = document.getElementById("checklistBadge");
+      badge.textContent = checkedCount === 4 ? "4/4 READY" : `${checkedCount}/4`;
+      badge.className =
+        checkedCount === 4
+          ? "font-mono-num rounded-md bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300"
+          : "font-mono-num rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300";
+    }
+
+    function checkOpenConflicts(s) {
+      const box = document.getElementById("conflictAlert");
+      if (!s) {
+        box.classList.add("hidden");
+        return;
+      }
+      const openList = state.openSymbolsRaw
+        .split(/[,\s]+/)
+        .map((x) => x.trim().toUpperCase())
+        .filter(Boolean);
+
+      if (openList.includes(s.symbol)) {
+        box.textContent = `Already held in Open Positions (${s.symbol}) — treat as a pyramid add only if existing position is cushioned.`;
+        box.classList.remove("hidden");
+        return;
+      }
+
+      const sameSectorHeld = openList.filter((sym) => {
+        const match = state.setups.find((x) => x.symbol === sym);
+        return match && match.sector_tag && match.sector_tag === s.sector_tag;
+      });
+      if (sameSectorHeld.length > 0) {
+        box.textContent = `Sector overlap: you already hold ${sameSectorHeld.join(", ")} in ${s.sector_tag}. Watch sector concentration.`;
+        box.classList.remove("hidden");
+        return;
+      }
+
+      box.classList.add("hidden");
+    }
+
+    function syncPlannerFromActive() {
+      const s = state.setups.find((item) => item.symbol === state.activeSymbol) || state.setups[0];
+      if (!s) return;
+      document.getElementById("plannerSymbol").textContent = s.symbol;
+      const gradeEl = document.getElementById("plannerGrade");
+      gradeEl.textContent = `${s.setup_grade} (${s.setup_score})`;
+      gradeEl.className = `font-mono-num rounded-md px-1.5 py-0.5 text-[11px] font-bold ${getGradeBadgeClass(s.setup_grade)}`;
+
+      const badge = document.getElementById("plannerBadge");
+      badge.textContent = s.setup_type;
+      badge.className = `rounded-lg px-2.5 py-1 text-[11px] font-semibold ${getStrategyBadgeClass(s.setup_type)}`;
+
+      document.getElementById("inputEntry").value = s.entry_ref || s.close;
+      document.getElementById("inputStop").value = s.initial_stop || (s.close * 0.94).toFixed(2);
+      document.getElementById("btnOpenTV").href = s.tradingview_url || `https://www.tradingview.com/chart/?symbol=NSE:${s.symbol}`;
+      syncChecklistUI(s.symbol);
+      checkOpenConflicts(s);
+      recalculateSizer();
+    }
+
+    function recalculateSizer() {
+      const s = state.setups.find((item) => item.symbol === state.activeSymbol) || state.setups[0];
+      const capital = Math.max(0, parseFloat(document.getElementById("inputCapital").value) || 0);
+      const baseRiskPct = Math.max(0, parseFloat(document.getElementById("inputRiskPct").value) || 0);
+      const entry = parseFloat(document.getElementById("inputEntry").value) || 0;
+      const stop = parseFloat(document.getElementById("inputStop").value) || 0;
+
+      const mult = getRegimeMultiplier();
+      const effectiveRiskPct = baseRiskPct * mult;
+      const effectiveRiskRs = capital * (effectiveRiskPct / 100);
+      const riskPerShare = entry - stop;
+
+      let qty = 0;
+      let stopPct = 0;
+      let deployed = 0;
+      let deployedPct = 0;
+      let t2 = null;
+      let t3 = null;
+
+      if (entry > 0 && riskPerShare > 0) {
+        stopPct = (riskPerShare / entry) * 100;
+        qty = Math.floor(effectiveRiskRs / riskPerShare);
+        const maxQtyByCap = Math.floor((capital * 0.25) / entry);
+        let wasCapped = false;
+        if (qty > maxQtyByCap && maxQtyByCap > 0) {
+          qty = maxQtyByCap;
+          wasCapped = true;
+        }
+        deployed = qty * entry;
+        deployedPct = capital > 0 ? (deployed / capital) * 100 : 0;
+        t2 = entry + 2 * riskPerShare;
+        t3 = entry + 3 * riskPerShare;
+        const actualRiskRs = qty * riskPerShare;
+        const actualRiskPct = capital > 0 ? (actualRiskRs / capital) * 100 : 0;
+        document.getElementById("calcRiskRs").textContent = wasCapped
+          ? `${formatINR(actualRiskRs)} (${actualRiskPct.toFixed(2)}% • 25% Cap)`
+          : `${formatINR(effectiveRiskRs)} (${effectiveRiskPct.toFixed(2)}%)`;
+      } else {
+        document.getElementById("calcRiskRs").textContent = `${formatINR(effectiveRiskRs)} (${effectiveRiskPct.toFixed(2)}%)`;
+      }
+      document.getElementById("calcStopPct").textContent = stopPct > 0 ? `${stopPct.toFixed(2)}%` : "Invalid SL";
+      document.getElementById("calcQty").textContent = `${qty.toLocaleString("en-IN")} shares`;
+      document.getElementById("calcDeployed").textContent = `${formatINR(deployed)} (${deployedPct.toFixed(1)}%)`;
+      document.getElementById("calcTarget2R").textContent = t2 ? formatINR(t2) : "—";
+      document.getElementById("calcTarget3R").textContent = t3 ? formatINR(t3) : "—";
+
+      // Update Portfolio Heat Guard
+      const openHeat = Math.max(0, parseFloat(document.getElementById("inputOpenHeat").value) || 0);
+      const maxHeat = Math.max(0.5, parseFloat(document.getElementById("inputMaxHeat").value) || 6.0);
+      const projectedHeat = openHeat + effectiveRiskPct;
+      const heatPctOfCap = Math.min(100, (projectedHeat / maxHeat) * 100);
+
+      const heatText = document.getElementById("heatSummaryText");
+      const heatBar = document.getElementById("heatBarFill");
+      heatText.textContent = `${openHeat.toFixed(1)}% → ${projectedHeat.toFixed(1)}% / ${maxHeat.toFixed(1)}%`;
+      heatBar.style.width = `${heatPctOfCap}%`;
+
+      if (projectedHeat > maxHeat) {
+        heatText.className = "font-mono-num text-[11px] font-bold text-rose-400";
+        heatBar.className = "h-full rounded-full bg-rose-500 transition-all duration-200";
+      } else if (projectedHeat >= maxHeat * 0.8) {
+        heatText.className = "font-mono-num text-[11px] font-semibold text-amber-400";
+        heatBar.className = "h-full rounded-full bg-amber-400 transition-all duration-200";
+      } else {
+        heatText.className = "font-mono-num text-[11px] font-semibold text-emerald-400";
+        heatBar.className = "h-full rounded-full bg-emerald-400 transition-all duration-200";
+      }
+
+      if (s) {
+        const params = new URLSearchParams({
+          symbol: s.symbol,
+          entry: entry.toFixed(2),
+          stop: stop.toFixed(2),
+          qty: String(qty),
+          sector: s.industry || s.sector_tag || "",
+          setup: s.setup_type
+        });
+        document.getElementById("btnOpenTradePulse").href = `${TRADEPULSE_BASE}/?${params.toString()}`;
+      }
+    }
+
+    function updateExportPreview() {
+      const list =
+        state.exportScope === "starred"
+          ? state.setups.filter((s) => state.starred.has(s.symbol))
+          : getFilteredSetups();
+
+      const symbolsStr = list.map((s) => `NSE:${s.symbol}`).join(",");
+      document.getElementById("tvExportPreview").value = symbolsStr || "No matching symbols to export.";
+
+      const fBtn = document.getElementById("btnExportScopeFiltered");
+      const sBtn = document.getElementById("btnExportScopeStarred");
+      const activeCls = "border-sky-500/60 bg-sky-500/15 text-sky-300";
+      const idleCls = "border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700";
+      fBtn.className = `flex-1 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${state.exportScope === "filtered" ? activeCls : idleCls}`;
+      sBtn.className = `flex-1 rounded-xl border px-3 py-1.5 text-xs font-medium transition ${state.exportScope === "starred" ? activeCls : idleCls}`;
+    }
+
+    function copyTextFallback(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(successMsg),
+          () => fallbackCopy(text, successMsg)
+        );
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch {
+        showToast("Unable to copy automatically");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function renderAll() {
+      renderRegime();
+      renderLeadingSectors();
+      renderSectorClustering();
+      renderStrategyTabs();
+      renderViewToggle();
+      renderKPIs();
+      renderSetupsList();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function wireEvents() {
+      document.getElementById("inputOpenHeat").value = state.openHeat;
+      document.getElementById("inputMaxHeat").value = state.maxHeat;
+      document.getElementById("inputOpenSymbols").value = state.openSymbolsRaw;
+
+      document.querySelectorAll(".regime-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.regime = btn.getAttribute("data-regime");
+          renderRegime();
+        });
+      });
+
+      document.getElementById("btnClearSector").addEventListener("click", () => {
+        state.selectedSector = null;
+        renderAll();
+      });
+
+      document.getElementById("btnViewCards").addEventListener("click", () => {
+        state.viewMode = "cards";
+        renderViewToggle();
+        renderSetupsList();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById("btnViewTable").addEventListener("click", () => {
+        state.viewMode = "table";
+        renderViewToggle();
+        renderSetupsList();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderSetupsList();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById("capFilter").addEventListener("change", (e) => {
+        state.capTier = e.target.value;
+        renderSetupsList();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById("sortSelect").addEventListener("change", (e) => {
+        state.sortBy = e.target.value;
+        renderSetupsList();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById("rsSlider").addEventListener("input", (e) => {
+        state.minRs = Number(e.target.value);
+        document.getElementById("rsValLabel").textContent = `${state.minRs}+`;
+        renderSetupsList();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById("riskSlider").addEventListener("input", (e) => {
+        state.maxRisk = Number(e.target.value);
+        document.getElementById("riskValLabel").textContent = `${state.maxRisk.toFixed(1)}%`;
+        renderSetupsList();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById("btnStarFilter").addEventListener("click", (e) => {
+        state.starredOnly = !state.starredOnly;
+        const btn = e.currentTarget;
+        btn.classList.toggle("border-amber-500/60", state.starredOnly);
+        btn.classList.toggle("bg-amber-500/15", state.starredOnly);
+        btn.classList.toggle("text-amber-300", state.starredOnly);
+        renderSetupsList();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      ["inputCapital", "inputRiskPct", "inputEntry", "inputStop"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", recalculateSizer);
+      });
+
+      document.getElementById("inputOpenHeat").addEventListener("input", (e) => {
+        state.openHeat = parseFloat(e.target.value) || 0;
+        saveStorage("nse_setup_finder_open_heat", String(state.openHeat));
+        recalculateSizer();
+      });
+
+      document.getElementById("inputMaxHeat").addEventListener("input", (e) => {
+        state.maxHeat = parseFloat(e.target.value) || 6.0;
+        saveStorage("nse_setup_finder_max_heat", String(state.maxHeat));
+        recalculateSizer();
+      });
+
+      document.getElementById("inputOpenSymbols").addEventListener("input", (e) => {
+        state.openSymbolsRaw = e.target.value;
+        saveStorage("nse_setup_finder_open_symbols", state.openSymbolsRaw);
+        const s = state.setups.find((x) => x.symbol === state.activeSymbol);
+        checkOpenConflicts(s);
+      });
+
+      document.querySelectorAll(".pre-check").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const sym = state.activeSymbol;
+          if (!sym) return;
+          if (!state.checklists[sym]) state.checklists[sym] = {};
+          state.checklists[sym][cb.getAttribute("data-check")] = cb.checked;
+          saveStorage("nse_setup_finder_checklists", state.checklists);
+          syncChecklistUI(sym);
+        });
+      });
+
+      document.getElementById("btnCopyGtt").addEventListener("click", () => {
+        const sym = document.getElementById("plannerSymbol").textContent;
+        const grade = document.getElementById("plannerGrade").textContent;
+        const entry = document.getElementById("inputEntry").value;
+        const stop = document.getElementById("inputStop").value;
+        const qty = document.getElementById("calcQty").textContent;
+        const t2 = document.getElementById("calcTarget2R").textContent;
+        const t3 = document.getElementById("calcTarget3R").textContent;
+        const text = `NSE:${sym} [${grade}] | Regime: ${state.regime}\nEntry: ₹${entry} | Initial SL (GTT): ₹${stop}\nQty: ${qty}\nTargets: 2R ${t2} / 3R ${t3}\nTrail: SuperTrend (14, 3.5 SMA) closing basis`;
+        copyTextFallback(text, "GTT trade plan copied to clipboard");
+      });
+
+      // Modals
+      const loadModal = document.getElementById("loadModal");
+      const playbookModal = document.getElementById("playbookModal");
+      const exportModal = document.getElementById("exportModal");
+
+      document.getElementById("btnLoadData").addEventListener("click", () => {
+        loadModal.classList.remove("hidden");
+        loadModal.classList.add("flex");
+      });
+      document.getElementById("closeLoadModal").addEventListener("click", () => {
+        loadModal.classList.add("hidden");
+        loadModal.classList.remove("flex");
+      });
+
+      document.getElementById("btnPlaybook").addEventListener("click", () => {
+        playbookModal.classList.remove("hidden");
+        playbookModal.classList.add("flex");
+      });
+      document.getElementById("closePlaybookModal").addEventListener("click", () => {
+        playbookModal.classList.add("hidden");
+        playbookModal.classList.remove("flex");
+      });
+
+      document.getElementById("btnExportTv").addEventListener("click", () => {
+        updateExportPreview();
+        exportModal.classList.remove("hidden");
+        exportModal.classList.add("flex");
+      });
+      document.getElementById("closeExportModal").addEventListener("click", () => {
+        exportModal.classList.add("hidden");
+        exportModal.classList.remove("flex");
+      });
+
+      document.getElementById("btnExportScopeFiltered").addEventListener("click", () => {
+        state.exportScope = "filtered";
+        updateExportPreview();
+      });
+      document.getElementById("btnExportScopeStarred").addEventListener("click", () => {
+        state.exportScope = "starred";
+        updateExportPreview();
+      });
+
+      document.getElementById("btnCopyTvList").addEventListener("click", () => {
+        const val = document.getElementById("tvExportPreview").value;
+        if (!val || val.startsWith("No ")) return;
+        copyTextFallback(val, "TradingView watchlist copied");
+      });
+
+      document.getElementById("btnDownloadTvTxt").addEventListener("click", () => {
+        const val = document.getElementById("tvExportPreview").value;
+        if (!val || val.startsWith("No ")) return;
+        const blob = new Blob([val], { type: "text/plain;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `nse-setups-${state.scanDate}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Downloaded TradingView .txt watchlist");
+      });
+
+      [loadModal, playbookModal, exportModal].forEach((m) => {
+        m.addEventListener("click", (e) => {
+          if (e.target === m) {
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+          }
+        });
+      });
+
+      document.getElementById("btnFetchUrl").addEventListener("click", async () => {
+        const url = document.getElementById("jsonUrlInput").value.trim();
+        const status = document.getElementById("loadStatusMsg");
+        if (!url.startsWith("https://")) {
+          status.textContent = "Please enter a valid https:// URL.";
+          return;
+        }
+        status.textContent = "Fetching...";
+        try {
+          const resp = await fetch(url);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const data = await resp.json();
+          const norm = normalizeScannerPayload(data);
+          norm.isDemo = false;
+          applyPayload(norm, "Live URL");
+          status.textContent = `Loaded ${norm.setups.length} setups!`;
+          loadModal.classList.add("hidden");
+          loadModal.classList.remove("flex");
+          showToast(`Loaded ${norm.setups.length} setups from URL`);
+        } catch (err) {
+          status.textContent = `Fetch failed: ${err.message}`;
+        }
+      });
+
+      document.getElementById("jsonFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            const norm = normalizeScannerPayload(data);
+            norm.isDemo = false;
+            applyPayload(norm, "Local JSON");
+            loadModal.classList.add("hidden");
+            loadModal.classList.remove("flex");
+            showToast(`Loaded ${norm.setups.length} setups from ${file.name}`);
+          } catch {
+            document.getElementById("loadStatusMsg").textContent = "Invalid JSON file format.";
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("btnResetDemo").addEventListener("click", () => {
+        applyPayload(normalizeScannerPayload(DEMO_PAYLOAD), "Demo Data");
+        loadModal.classList.add("hidden");
+        loadModal.classList.remove("flex");
+        showToast("Restored Demo Setups");
+      });
+    }
+
+    async function tryAutoLoadLiveJson() {
+      if (!window.location.protocol.startsWith("https:") || !window.location.hostname) return;
+      try {
+        const resp = await fetch("./setups.json", { cache: "no-store" });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        const norm = normalizeScannerPayload(data);
+        if (norm.setups.length > 0) {
+          norm.isDemo = false;
+          applyPayload(norm, "Live EOD");
+        }
+      } catch {
+        // Stay cleanly in Demo Mode if ./setups.json is not present
+      }
+    }
+
+    wireEvents();
+    applyPayload(normalizeScannerPayload(DEMO_PAYLOAD), "Demo Data");
+    tryAutoLoadLiveJson();
+  </script>
+</body>
+</html>
