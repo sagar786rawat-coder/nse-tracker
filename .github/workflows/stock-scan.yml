@@ -32,7 +32,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
 
       - name: Install dependencies
         run: |
@@ -55,6 +54,7 @@ jobs:
           if [ "${{ github.event.inputs.refresh_universe }}" = "true" ]; then
             ARGS="$ARGS --refresh-universe"
           fi
+          # If this workflow lives inside the nse-tracker repo, pass --tracker-dir .
           if [ -f "eod_data.csv" ]; then
             ARGS="$ARGS --tracker-dir ."
           fi
@@ -64,7 +64,8 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add setups.json data/universe.csv
+          git add setups.json
+          [ -f data/universe.csv ] && git add data/universe.csv || true
           if git diff --staged --quiet; then
             echo "No changes to commit."
           else
