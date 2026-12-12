@@ -1,0 +1,73 @@
+name: NSE Stock Setup Scanner (EOD)
+
+on:
+  schedule:
+    # Runs Mon-Fri at 10:50 UTC = 4:20 PM IST (after 4:05 PM IST EOD sync)
+    - cron: "50 10 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      all_sectors:
+        description: "Ignore sector filter and scan all 400 Midcap 150 + Smallcap 250 stocks"
+        required: false
+        default: "false"
+        type: boolean
+      refresh_universe:
+        description: "Force refresh NSE constituent CSVs"
+        required: false
+        default: "false"
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  scan-stocks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy yfinance requests
+
+      - name: Run NSE Stock Scanner
+        env:
+          TRACKER_BASE_URL: https://sagar786rawat-coder.github.io/nse-tracker
+          TRADEPULSE_BASE_URL: https://sagar786rawat-coder.github.io/tradepulse
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MIN_TURNOVER_CR: "5.0"
+          MIN_PRICE: "50.0"
+        run: |
+          ARGS="--output setups.json"
+          if [ "${{ github.event.inputs.all_sectors }}" = "true" ]; then
+            ARGS="$ARGS --all-sectors"
+          fi
+          if [ "${{ github.event.inputs.refresh_universe }}" = "true" ]; then
+            ARGS="$ARGS --refresh-universe"
+          fi
+          if [ -f "eod_data.csv" ]; then
+            ARGS="$ARGS --tracker-dir ."
+          fi
+          python scan_stocks.py $ARGS
+
+      - name: Commit updated setups.json and universe cache
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add setups.json data/universe.csv
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Update EOD stock setups ($(TZ='Asia/Kolkata' date '+%Y-%m-%d %H:%M IST'))"
+            git push
+          fi
