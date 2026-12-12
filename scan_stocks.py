@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-NSE Midcap 150 & Smallcap 250 Stock Scanner & Buy-Zone Engine (Pro)
+NSE Midcap 150 & Smallcap 250 Stock Scanner & Buy-Zone Engine (Champion v3)
 Bridges the NSE Sector Rotation Tracker (nse-tracker), NSE Setup Finder, and TradePulse.
 
 Computes:
-  - EMA Stack (10/20/50), 20D/63D Relative Strength vs Nifty 500, and RS New High (20D)
+  - EMA Stack (10/20/50/200) + Stage 2 Trend Filter (Close > 200-EMA, 50 > 200, rising 50)
+  - 20D/63D Relative Strength vs Nifty 500, RS New High (20D), and 20D Up/Down Volume Ratio
   - Volatility Contraction Ratio (VCP = ATR10 / ATR30) & 20D Liquidity (₹ Cr)
   - 52-Week High Proximity (% off 52W High)
   - 5 Strategy Tags: Breakout Ready, EMA Pullback, RS Leader, Darvas / 52W, Pocket Pivot (+ Extended)
-  - Actionable Buy Zones, 1.5x ATR / Base Low Initial Stops, 2R/3R Targets & TradePulse URLs
+  - Adaptive 4%–6% Initial Stops, +2R Breakeven Triggers, 3R Milestones & TradePulse URLs
 """
 
 from __future__ import annotations
@@ -284,7 +285,7 @@ def industry_matches_leading_sectors(industry: str, leading_sectors: list[str]) 
     return False
 
 
-def download_ohlcv_batch(tickers: list[str], period: str = "1y") -> dict[str, pd.DataFrame]:
+def download_ohlcv_batch(tickers: list[str], period: str = "18mo") -> dict[str, pd.DataFrame]:
     results: dict[str, pd.DataFrame] = {}
     for i in range(0, len(tickers), BATCH_SIZE):
         chunk = tickers[i : i + BATCH_SIZE]
@@ -376,7 +377,17 @@ def analyze_stock(
 
     ema10 = float(close.ewm(span=10, adjust=False).mean().iloc[-1])
     ema20 = float(close.ewm(span=20, adjust=False).mean().iloc[-1])
-    ema50 = float(close.ewm(span=50, adjust=False).mean().iloc[-1])
+    ema50_s = close.ewm(span=50, adjust=False).mean()
+    ema50 = float(ema50_s.iloc[-1])
+    ema200 = float(close.ewm(span=200, adjust=False).mean().iloc[-1])
+    ema50_rising = bool(len(ema50_s) >= 11 and float(ema50_s.iloc[-1]) > float(ema50_s.iloc[-11]))
+    stage2 = bool(last_close > ema200 and ema50 > ema200 and ema50_rising)
+
+    # 20-day Institutional Up/Down Volume Ratio
+    win20 = df.iloc[-20:]
+    up_vol_20 = float(win20.loc[win20["Close"] >= win20["Open"], "Volume"].sum())
+    dn_vol_20 = float(win20.loc[win20["Close"] < win20["Open"], "Volume"].sum())
+    ud_vol_ratio = round(up_vol_20 / dn_vol_20, 2) if dn_vol_20 > 0 else 2.0
 
     if not (ema20 > ema50 and last_close >= ema20 * 0.985):
         return None
@@ -442,6 +453,9 @@ def analyze_stock(
         "ema10": round(ema10, 2),
         "ema20": round(ema20, 2),
         "ema50": round(ema50, 2),
+        "ema200": round(ema200, 2),
+        "stage2": stage2,
+        "ud_vol_ratio": ud_vol_ratio,
         "atr14": round(atr14, 2),
         "vcp_ratio": vcp_ratio,
         "turnover_cr": round(turnover_cr, 2),
@@ -586,6 +600,9 @@ def classify_and_enrich(
             "ema10": ema10,
             "ema20": ema20,
             "ema50": r["ema50"],
+            "ema200": r["ema200"],
+            "stage2": r["stage2"],
+            "ud_vol_ratio": r["ud_vol_ratio"],
             "trigger_note": trigger_note,
             "tradingview_url": f"https://www.tradingview.com/chart/?symbol=NSE:{r['symbol']}",
             "screener_url": f"https://www.screener.in/company/{r['symbol']}/consolidated/",
@@ -593,18 +610,26 @@ def classify_and_enrich(
 
         if setup_type != "Extended":
             entry_ref = buy_low if setup_type in {"Breakout Ready", "Darvas / 52W"} else close
-            risk_per_share = max(entry_ref - initial_stop, 0.01)
-            risk_pct = round((risk_per_share / entry_ref) * 100.0, 2)
-            if risk_pct <= 0.5 or risk_pct > MAX_RISK_PCT:
+            raw_initial_stop = initial_stop
+            nat_risk_pct = round(((entry_ref - raw_initial_stop) / entry_ref) * 100.0, 2)
+            if nat_risk_pct <= 0.5 or nat_risk_pct > MAX_RISK_PCT:
                 continue
+            # Champion backtest rule: Adaptive 4.0% - 6.0% stop band
+            risk_pct = round(min(6.0, max(4.0, nat_risk_pct)), 2)
+            initial_stop = round(entry_ref * (1.0 - risk_pct / 100.0), 2)
+            risk_per_share = max(entry_ref - initial_stop, 0.01)
+            be_trigger_2r = round(entry_ref + 2.0 * risk_per_share, 2)
 
             item.update(
                 {
                     "buy_zone": [buy_low, buy_high],
                     "entry_ref": round(entry_ref, 2),
                     "initial_stop": initial_stop,
+                    "raw_initial_stop": raw_initial_stop,
+                    "stop_clamped": bool(abs(risk_pct - nat_risk_pct) >= 0.05),
                     "risk_pct": risk_pct,
-                    "target_2r": round(entry_ref + 2.0 * risk_per_share, 2),
+                    "be_trigger_2r": be_trigger_2r,
+                    "target_2r": be_trigger_2r,
                     "target_3r": round(entry_ref + 3.0 * risk_per_share, 2),
                     "size_multiplier": size_multiplier,
                     "volume_confirmed": bool(r["vol_ratio"] >= 1.5 or r["is_pocket_pivot"]),
@@ -717,7 +742,7 @@ def main() -> int:
     bench_series, bench_ret20, bench_ret63 = fetch_benchmark_series()
 
     yf_tickers = [f"{sym}.NS" for sym in universe["Symbol"].tolist()]
-    ohlcv_map = download_ohlcv_batch(yf_tickers, period="1y")
+    ohlcv_map = download_ohlcv_batch(yf_tickers, period="18mo")
 
     analyzed: list[dict[str, Any]] = []
     for row in universe.itertuples(index=False):
