@@ -957,12 +957,12 @@ def main() -> int:
 
     sector_override = [s for s in args.sectors.split(",") if s.strip()] if args.sectors else None
     tracker_ctx = extract_tracker_context(args.tracker_dir, args.tracker_url, sector_override)
-    leading_sectors = [] if args.all_sectors else tracker_ctx["leading_sectors"]
+    leading_sectors = tracker_ctx["leading_sectors"]
 
-    print(f"[INFO] Regime: {tracker_ctx['regime']} | Leading Sectors: {leading_sectors or 'ALL'}")
+    print(f"[INFO] Regime: {tracker_ctx['regime']} | Leading Sectors: {leading_sectors or 'ALL'} | All-Sectors Scan: {args.all_sectors}")
 
     universe = load_universe(args.universe_cache, refresh=args.refresh_universe)
-    if leading_sectors:
+    if leading_sectors and not args.all_sectors:
         filtered = universe[universe["Industry"].apply(lambda ind: industry_matches_leading_sectors(ind, leading_sectors))]
         if len(filtered) >= 15:
             universe = filtered
