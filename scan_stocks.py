@@ -393,8 +393,8 @@ def compute_top_trader_score(item: dict[str, Any], leading_sectors: list[str]) -
     """
     Unified 0-100 Top-Trader Setup Score (Minervini / O'Neil / Qullamaggie):
       1. Relative Strength Leadership : 30 pts (RS Rank 0-25 + RS New High 5)
-      2. Trend & VCP Tightness        : 25 pts (Stage 2 +8, VCP +12, <=8% above 20-EMA +5)
-      3. Institutional Volume         : 20 pts (20D U/D Vol +10, Action-day vol +10)
+      2. Trend & Tightness            : 25 pts (Stage 2 +8, VCP or Pullback Risk +12, <=8% above 20-EMA +5)
+      3. Institutional Volume         : 20 pts (20D U/D Vol +10, Coil/Pullback dry-up or Breakout surge +10)
       4. 52W High & Base Quality      : 15 pts (52W proximity +8, Base duration +7)
       5. Leading Sector Tailwind      : 10 pts (Leading sector +10, else +3)
     """
@@ -407,19 +407,29 @@ def compute_top_trader_score(item: dict[str, Any], leading_sectors: list[str]) -
     if item.get("rs_new_high"):
         rs_pts += 5.0
 
-    # 2. Trend & VCP Tightness (0-25)
+    # 2. Trend & Tightness (0-25)
+    # Breakouts/Darvas: reward VCP contraction; EMA Pullbacks: reward tight stop risk (post-breakout ATR10 is naturally > ATR30)
     stage2_pts = 8.0 if item.get("stage2") else 0.0
-    vcp = float(item.get("vcp_ratio", 1.0))
-    vcp_pts = 12.0 if vcp <= 0.75 else (9.0 if vcp <= 0.85 else (5.0 if vcp <= 0.95 else 1.0))
+    stype = item.get("setup_type", "")
+    if stype == "EMA Pullback":
+        rk = float(item.get("risk_pct", 6.0))
+        tight_pts = 12.0 if rk <= 4.5 else (9.0 if rk <= 5.5 else (5.0 if rk <= 6.5 else 2.0))
+    else:
+        vcp = float(item.get("vcp_ratio", 1.0))
+        tight_pts = 12.0 if vcp <= 0.75 else (9.0 if vcp <= 0.85 else (5.0 if vcp <= 0.95 else 1.0))
     dist20 = float(item.get("dist_from_ema20_pct", 5.0))
     ext_pts = 5.0 if dist20 <= 4.0 else (3.0 if dist20 <= 8.0 else 0.0)
-    trend_pts = stage2_pts + vcp_pts + ext_pts
+    trend_pts = stage2_pts + tight_pts + ext_pts
 
     # 3. Institutional Volume (0-20)
+    # Pre-breakout coil inside Darvas/VCP box or EMA Pullback: reward quiet volume dry-up (<= 0.85x)
+    # Active breakout above pivot or Pocket Pivot: reward institutional volume surge (>= 1.5x)
     ud = float(item.get("ud_vol_ratio", 1.0))
     ud_pts = 10.0 if ud >= 1.50 else (7.0 if ud >= 1.25 else (4.0 if ud >= 1.05 else 0.0))
     vol = float(item.get("vol_ratio", 1.0))
-    if item.get("setup_type") == "EMA Pullback":
+    dist_piv = float(item.get("dist_from_pivot_pct", 0.0))
+    is_quiet_coil = stype in {"Darvas / 52W", "Breakout Ready"} and dist_piv < 0.0
+    if stype == "EMA Pullback" or is_quiet_coil:
         act_vol_pts = 10.0 if vol <= 0.85 else (7.0 if vol <= 1.05 else 3.0)
     else:
         act_vol_pts = 10.0 if (vol >= 1.50 or item.get("volume_confirmed")) else (7.0 if vol >= 1.20 else 3.0)
@@ -724,6 +734,7 @@ def classify_and_enrich(
             "st_10_3": r["st_10_3"],
             "dc20_low": r["dc20_low"],
             "base_weeks": r["base_weeks"],
+            "dist_from_pivot_pct": r["dist_from_pivot_pct"],
             "dist_from_ema20_pct": r["dist_from_ema20_pct"],
             "turnover_cr": r["turnover_cr"],
             "vol_ratio": r["vol_ratio"],
