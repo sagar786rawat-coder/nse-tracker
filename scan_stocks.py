@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
-NSE Next 50, Midcap 150, Smallcap 250 & Microcap 250 Stock Scanner (Pro)
+NSE Midcap 150 & Smallcap 250 Stock Scanner & Buy-Zone Engine (Pro)
 Bridges the NSE Sector Rotation Tracker (nse-tracker), NSE Setup Finder, and TradePulse.
 
 Computes:
-  - 4-Index Universe: NIFTY NEXT 50, NIFTY MIDCAP 150, NIFTY SMALLCAP 250, NIFTY MICROCAP 250
-  - Official NSE Price Band Filter (>= 10% circuit band / No Band EQ series only; excludes 2%/5%/T2T)
-  - EMA Stack (10/20/50/200), 2M/6M/1Y Returns, RS Rank vs Nifty 500, and RS New High (20D)
-  - Volatility Contraction Ratio (VCP = ATR10 / ATR30), Base Weeks & Dual Trail (ST 10/3 + 20D Low)
-  - Unified 0-100 Top-Trader Setup Score (Minervini / O'Neil / Qullamaggie) with uncapped web output
-  - Telegram alerts for Top 15 Champion A+ setups only
+  - EMA Stack (10/20/50), 20D/63D Relative Strength vs Nifty 500, and RS New High (20D)
+  - Volatility Contraction Ratio (VCP = ATR10 / ATR30) & 20D Liquidity (₹ Cr)
+  - 52-Week High Proximity (% off 52W High)
+  - 5 Strategy Tags: Breakout Ready, EMA Pullback, RS Leader, Darvas / 52W, Pocket Pivot (+ Extended)
+  - Actionable Buy Zones, 1.5x ATR / Base Low Initial Stops, 2R/3R Targets & TradePulse URLs
 """
 
 from __future__ import annotations
@@ -280,7 +279,7 @@ def load_universe(cache_path: Path, refresh: bool = False) -> pd.DataFrame:
         return pd.read_csv(cache_path)
 
     raise RuntimeError(
-        "Unable to load NSE index constituents and no cached data/universe.csv exists."
+        "Unable to load Nifty Midcap 150 / Smallcap 250 constituents from NSE and no cached data/universe.csv exists."
     )
 
 
@@ -300,6 +299,7 @@ def fetch_nse_price_bands() -> dict[str, tuple[str, str]]:
                 band = str(getattr(row, "Band", "")).strip()
                 if not sym:
                     continue
+                # Prefer EQ row if symbol appears in multiple series
                 if sym not in bands or ser == "EQ":
                     bands[sym] = (ser, band)
             print(f"[INFO] Loaded official NSE price bands for {len(bands)} securities.")
@@ -467,8 +467,8 @@ def compute_top_trader_score(item: dict[str, Any], leading_sectors: list[str]) -
     """
     Unified 0-100 Top-Trader Setup Score (Minervini / O'Neil / Qullamaggie):
       1. Relative Strength Leadership : 30 pts (RS Rank 0-25 + RS New High 5)
-      2. Trend & Tightness            : 25 pts (Stage 2 +8, VCP or Pullback Risk +12, <=8% above 20-EMA +5)
-      3. Institutional Volume         : 20 pts (20D U/D Vol +10, Coil/Pullback dry-up or Breakout surge +10)
+      2. Trend & VCP Tightness        : 25 pts (Stage 2 +8, VCP +12, <=8% above 20-EMA +5)
+      3. Institutional Volume         : 20 pts (20D U/D Vol +10, Action-day vol +10)
       4. 52W High & Base Quality      : 15 pts (52W proximity +8, Base duration +7)
       5. Leading Sector Tailwind      : 10 pts (Leading sector +10, else +3)
     """
@@ -482,6 +482,7 @@ def compute_top_trader_score(item: dict[str, Any], leading_sectors: list[str]) -
         rs_pts += 5.0
 
     # 2. Trend & Tightness (0-25)
+    # Breakouts/Darvas: reward VCP contraction; EMA Pullbacks: reward tight stop risk (post-breakout ATR10 is naturally > ATR30)
     stage2_pts = 8.0 if item.get("stage2") else 0.0
     stype = item.get("setup_type", "")
     if stype == "EMA Pullback":
@@ -495,6 +496,8 @@ def compute_top_trader_score(item: dict[str, Any], leading_sectors: list[str]) -
     trend_pts = stage2_pts + tight_pts + ext_pts
 
     # 3. Institutional Volume (0-20)
+    # Pre-breakout coil inside Darvas/VCP box or EMA Pullback: reward quiet volume dry-up (<= 0.85x)
+    # Active breakout above pivot or Pocket Pivot: reward institutional volume surge (>= 1.5x)
     ud = float(item.get("ud_vol_ratio", 1.0))
     ud_pts = 10.0 if ud >= 1.50 else (7.0 if ud >= 1.25 else (4.0 if ud >= 1.05 else 0.0))
     vol = float(item.get("vol_ratio", 1.0))
@@ -523,7 +526,8 @@ def compute_top_trader_score(item: dict[str, Any], leading_sectors: list[str]) -
     sec_pts = 10.0 if in_lead else 3.0
 
     total = int(round(min(100.0, rs_pts + trend_pts + vol_pts + struct_pts + sec_pts)))
-    is_aplus = total >= 82 and rs_rank >= 88.0 and bool(item.get("stage2"))
+    is_micro = str(item.get("book", "CORE")).upper() == "MICROCAP"
+    is_aplus = total >= (78 if is_micro else 82) and rs_rank >= (85.0 if is_micro else 88.0) and bool(item.get("stage2"))
     grade = "A+" if is_aplus else ("A" if total >= 68 else "B")
     return total, grade
 
@@ -627,6 +631,7 @@ def analyze_stock(
     low_5d = float(low.iloc[-5:].min())
     dc20_low = round(float(low.iloc[-20:].min()), 2)
     st_10_3, _st_dir = compute_supertrend_sma(df, period=10, mult=3.0)
+    st_10_4, _st_dir4 = compute_supertrend_sma(df, period=10, mult=4.0)
 
     # Estimate base duration in weeks (consecutive prior sessions trading below pivot * 1.015 & within 25% of pivot)
     prior_closes = close.iloc[:-1].to_numpy(dtype=float)
@@ -675,6 +680,7 @@ def analyze_stock(
         "base_low_10": round(base_low_10, 2),
         "low_5d": round(low_5d, 2),
         "st_10_3": st_10_3,
+        "st_10_4": st_10_4,
         "dc20_low": dc20_low,
         "base_weeks": base_weeks,
         "dist_from_pivot_pct": round(dist_from_pivot_pct, 2),
@@ -693,14 +699,20 @@ def classify_and_enrich(
     if not records:
         return [], [], [], []
 
-    rs_values = np.array([r["rs_raw"] for r in records])
+    core_recs = [r for r in records if r.get("cap_tier") != "NIFTY MICROCAP 250"]
+    micro_recs = [r for r in records if r.get("cap_tier") == "NIFTY MICROCAP 250"]
+    core_rs = np.array([r["rs_raw"] for r in core_recs]) if core_recs else np.array([0.0])
+    micro_rs = np.array([r["rs_raw"] for r in micro_recs]) if micro_recs else np.array([0.0])
     breakout_ready: list[dict[str, Any]] = []
     ema_pullback: list[dict[str, Any]] = []
     pocket_pivots: list[dict[str, Any]] = []
     extended: list[dict[str, Any]] = []
 
     for r in records:
-        rs_rank = round(float((rs_values <= r["rs_raw"]).mean() * 100.0), 1)
+        is_micro = r.get("cap_tier") == "NIFTY MICROCAP 250"
+        book = "MICROCAP" if is_micro else "CORE"
+        rs_pool = micro_rs if is_micro else core_rs
+        rs_rank = round(float((rs_pool <= r["rs_raw"]).mean() * 100.0), 1)
         r["rs_rank"] = rs_rank
 
         close = r["close"]
@@ -805,8 +817,11 @@ def classify_and_enrich(
             "ret_63d": r["ret_63d"],
             "ret_6m": r["ret_6m"],
             "ret_1y": r["ret_1y"],
+            "book": book,
             "st_10_3": r["st_10_3"],
+            "st_10_4": r["st_10_4"],
             "dc20_low": r["dc20_low"],
+            "trail_rule": "SuperTrend(10, 4.0) Close" if is_micro else "Dual Trail (ST 10/3 + 20D Low)",
             "base_weeks": r["base_weeks"],
             "dist_from_pivot_pct": r["dist_from_pivot_pct"],
             "dist_from_ema20_pct": r["dist_from_ema20_pct"],
@@ -826,12 +841,20 @@ def classify_and_enrich(
 
         if setup_type != "Extended":
             entry_ref = buy_low if setup_type in {"Breakout Ready", "Darvas / 52W"} else close
-            raw_initial_stop = initial_stop
-            nat_risk_pct = round(((entry_ref - raw_initial_stop) / entry_ref) * 100.0, 2)
-            if nat_risk_pct <= 0.5 or nat_risk_pct > MAX_RISK_PCT:
-                continue
-            # Champion backtest rule: Adaptive 4.0% - 6.0% stop band
-            risk_pct = round(min(6.0, max(4.0, nat_risk_pct)), 2)
+            if is_micro:
+                raw_initial_stop = round(min(r["base_low_10"], close - 2.0 * atr14), 2)
+                nat_risk_pct = round(((entry_ref - raw_initial_stop) / entry_ref) * 100.0, 2)
+                if nat_risk_pct <= 0.5 or nat_risk_pct > 15.0:
+                    continue
+                # Microcap Alpha #2 rule: Adaptive 8.0% - 12.0% stop band
+                risk_pct = round(min(12.0, max(8.0, nat_risk_pct)), 2)
+            else:
+                raw_initial_stop = initial_stop
+                nat_risk_pct = round(((entry_ref - raw_initial_stop) / entry_ref) * 100.0, 2)
+                if nat_risk_pct <= 0.5 or nat_risk_pct > MAX_RISK_PCT:
+                    continue
+                # Core Champion v5 rule: Adaptive 4.0% - 6.0% stop band
+                risk_pct = round(min(6.0, max(4.0, nat_risk_pct)), 2)
             initial_stop = round(entry_ref * (1.0 - risk_pct / 100.0), 2)
             risk_per_share = max(entry_ref - initial_stop, 0.01)
             be_trigger_2r = round(entry_ref + 2.0 * risk_per_share, 2)
@@ -915,15 +938,19 @@ def send_telegram_summary(payload: dict[str, Any]) -> None:
         )
 
     actionable = [s for s in payload.get("setups", []) if s.get("setup_type") != "Extended"]
-    aplus = [s for s in actionable if s.get("setup_grade") == "A+"]
-    max_tg_alerts = 15
-    if aplus:
-        shown = aplus[:max_tg_alerts]
-        lines.append(f"Top Champion A+ Setups ({len(shown)} of {len(aplus)}):")
-        lines.extend(fmt_row(s) for s in shown)
-        if len(aplus) > max_tg_alerts:
-            lines.append(f"... +{len(aplus) - max_tg_alerts} more A+ setups on NSE Setup Finder")
-    else:
+    core_aplus = [s for s in actionable if s.get("setup_grade") == "A+" and s.get("book", "CORE") == "CORE"]
+    micro_aplus = [s for s in actionable if s.get("setup_grade") == "A+" and s.get("book") == "MICROCAP"]
+    if core_aplus:
+        shown_c = core_aplus[:10]
+        lines.append(f"Core Champion A+ ({len(shown_c)} of {len(core_aplus)} | 4-6% SL):")
+        lines.extend(fmt_row(s) for s in shown_c)
+    if micro_aplus:
+        if core_aplus:
+            lines.append("")
+        shown_m = micro_aplus[:5]
+        lines.append(f"Microcap Alpha A+ ({len(shown_m)} of {len(micro_aplus)} | 8-12% SL, ST 10/4):")
+        lines.extend(fmt_row(s) for s in shown_m)
+    if not core_aplus and not micro_aplus:
         lines.append(f"No Champion A+ setups today ({len(actionable)} Grade A/B setups on web).")
 
     text = "\n".join(lines)
@@ -941,14 +968,14 @@ def send_telegram_summary(payload: dict[str, Any]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="NSE Next 50 / Midcap / Smallcap / Microcap Setup Scanner Pro")
+    parser = argparse.ArgumentParser(description="NSE Midcap 150 & Smallcap 250 Setup Scanner Pro")
     parser.add_argument("--tracker-dir", type=Path, default=None, help="Local path to nse-tracker repo")
     parser.add_argument("--tracker-url", type=str, default=DEFAULT_TRACKER_URL, help="Live nse-tracker Pages URL")
     parser.add_argument("--tradepulse-url", type=str, default=DEFAULT_TRADEPULSE_URL, help="Live TradePulse Pages URL")
     parser.add_argument("--universe-cache", type=Path, default=Path("data/universe.csv"), help="Cached NSE universe CSV")
     parser.add_argument("--output", type=Path, default=Path("setups.json"), help="Output JSON path")
     parser.add_argument("--sectors", type=str, default="", help="Comma-separated sector override")
-    parser.add_argument("--all-sectors", action="store_true", help="Ignore sector filter and scan full 700-stock universe")
+    parser.add_argument("--all-sectors", action="store_true", help="Ignore sector filter and scan full 400-stock universe")
     parser.add_argument("--refresh-universe", action="store_true", help="Force re-download of NSE constituent CSVs")
     args = parser.parse_args()
 
