@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       all_sectors:
-        description: "Ignore sector filter and scan all 400 Midcap 150 + Smallcap 250 stocks"
+        description: "Ignore sector filter and scan all 700 Next 50 + Mid + Small + Micro stocks"
         required: false
-        default: "false"
+        default: "true"
         type: boolean
       refresh_universe:
         description: "Force refresh NSE constituent CSVs"
@@ -46,15 +46,15 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MIN_TURNOVER_CR: "5.0"
           MIN_PRICE: "50.0"
+          MIN_CIRCUIT_BAND_PCT: "10.0"
         run: |
           ARGS="--output setups.json"
-          if [ "${{ github.event.inputs.all_sectors }}" = "true" ]; then
+          if [ "${{ github.event.inputs.all_sectors }}" != "false" ]; then
             ARGS="$ARGS --all-sectors"
           fi
           if [ "${{ github.event.inputs.refresh_universe }}" = "true" ]; then
             ARGS="$ARGS --refresh-universe"
           fi
-          # If this workflow lives inside the nse-tracker repo, pass --tracker-dir .
           if [ -f "eod_data.csv" ]; then
             ARGS="$ARGS --tracker-dir ."
           fi
