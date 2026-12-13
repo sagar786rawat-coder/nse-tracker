@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
-NSE Midcap 150 & Smallcap 250 Stock Scanner & Buy-Zone Engine (Champion v3)
+NSE Midcap 150 & Smallcap 250 Stock Scanner & Buy-Zone Engine (Pro)
 Bridges the NSE Sector Rotation Tracker (nse-tracker), NSE Setup Finder, and TradePulse.
 
 Computes:
-  - EMA Stack (10/20/50/200) + Stage 2 Trend Filter (Close > 200-EMA, 50 > 200, rising 50)
-  - 20D/63D Relative Strength vs Nifty 500, RS New High (20D), and 20D Up/Down Volume Ratio
+  - EMA Stack (10/20/50), 20D/63D Relative Strength vs Nifty 500, and RS New High (20D)
   - Volatility Contraction Ratio (VCP = ATR10 / ATR30) & 20D Liquidity (₹ Cr)
   - 52-Week High Proximity (% off 52W High)
   - 5 Strategy Tags: Breakout Ready, EMA Pullback, RS Leader, Darvas / 52W, Pocket Pivot (+ Extended)
-  - Adaptive 4%–6% Initial Stops, +2R Breakeven Triggers, 3R Milestones & TradePulse URLs
+  - Actionable Buy Zones, 1.5x ATR / Base Low Initial Stops, 2R/3R Targets & TradePulse URLs
 """
 
 from __future__ import annotations
@@ -345,6 +344,109 @@ def compute_atr(df: pd.DataFrame, period: int = 14) -> pd.Series:
     return tr.rolling(window=period).mean()
 
 
+def compute_supertrend_sma(df: pd.DataFrame, period: int = 10, mult: float = 3.0) -> tuple[float, int]:
+    """Standard SuperTrend(period, mult) using SMA ATR — matches Champion Dual Trail."""
+    close = df["Close"].to_numpy(dtype=float)
+    high = df["High"].to_numpy(dtype=float)
+    low = df["Low"].to_numpy(dtype=float)
+    atr = compute_atr(df, period).to_numpy(dtype=float)
+    n = len(close)
+    if n < period + 2:
+        return round(float(low[-1]), 2), 1
+
+    hl2 = (high + low) / 2.0
+    upper_basic = hl2 + mult * atr
+    lower_basic = hl2 - mult * atr
+    upper = upper_basic.copy()
+    lower = lower_basic.copy()
+    direction = np.ones(n, dtype=int)
+
+    for i in range(1, n):
+        if np.isnan(atr[i]):
+            continue
+        if np.isnan(upper[i - 1]):
+            upper[i] = upper_basic[i]
+        elif upper_basic[i] < upper[i - 1] or close[i - 1] > upper[i - 1]:
+            upper[i] = upper_basic[i]
+        else:
+            upper[i] = upper[i - 1]
+
+        if np.isnan(lower[i - 1]):
+            lower[i] = lower_basic[i]
+        elif lower_basic[i] > lower[i - 1] or close[i - 1] < lower[i - 1]:
+            lower[i] = lower_basic[i]
+        else:
+            lower[i] = lower[i - 1]
+
+        if direction[i - 1] == 1:
+            direction[i] = -1 if close[i] < lower[i] else 1
+        else:
+            direction[i] = 1 if close[i] > upper[i] else -1
+
+    val = lower[-1] if direction[-1] == 1 else upper[-1]
+    if np.isnan(val):
+        val = float(low[-1])
+    return round(float(val), 2), int(direction[-1])
+
+
+def compute_top_trader_score(item: dict[str, Any], leading_sectors: list[str]) -> tuple[int, str]:
+    """
+    Unified 0-100 Top-Trader Setup Score (Minervini / O'Neil / Qullamaggie):
+      1. Relative Strength Leadership : 30 pts (RS Rank 0-25 + RS New High 5)
+      2. Trend & VCP Tightness        : 25 pts (Stage 2 +8, VCP +12, <=8% above 20-EMA +5)
+      3. Institutional Volume         : 20 pts (20D U/D Vol +10, Action-day vol +10)
+      4. 52W High & Base Quality      : 15 pts (52W proximity +8, Base duration +7)
+      5. Leading Sector Tailwind      : 10 pts (Leading sector +10, else +3)
+    """
+    if item.get("setup_type") == "Extended":
+        return 45, "WAIT"
+
+    # 1. RS Leadership (0-30)
+    rs_rank = float(item.get("rs_rank", 60.0))
+    rs_pts = min(25.0, max(0.0, (rs_rank - 65.0) * (25.0 / 35.0)))
+    if item.get("rs_new_high"):
+        rs_pts += 5.0
+
+    # 2. Trend & VCP Tightness (0-25)
+    stage2_pts = 8.0 if item.get("stage2") else 0.0
+    vcp = float(item.get("vcp_ratio", 1.0))
+    vcp_pts = 12.0 if vcp <= 0.75 else (9.0 if vcp <= 0.85 else (5.0 if vcp <= 0.95 else 1.0))
+    dist20 = float(item.get("dist_from_ema20_pct", 5.0))
+    ext_pts = 5.0 if dist20 <= 4.0 else (3.0 if dist20 <= 8.0 else 0.0)
+    trend_pts = stage2_pts + vcp_pts + ext_pts
+
+    # 3. Institutional Volume (0-20)
+    ud = float(item.get("ud_vol_ratio", 1.0))
+    ud_pts = 10.0 if ud >= 1.50 else (7.0 if ud >= 1.25 else (4.0 if ud >= 1.05 else 0.0))
+    vol = float(item.get("vol_ratio", 1.0))
+    if item.get("setup_type") == "EMA Pullback":
+        act_vol_pts = 10.0 if vol <= 0.85 else (7.0 if vol <= 1.05 else 3.0)
+    else:
+        act_vol_pts = 10.0 if (vol >= 1.50 or item.get("volume_confirmed")) else (7.0 if vol >= 1.20 else 3.0)
+    vol_pts = ud_pts + act_vol_pts
+
+    # 4. 52W High Proximity & Base Quality (0-15)
+    off52 = float(item.get("pct_off_52w", -20.0))
+    hi_pts = 8.0 if off52 >= -5.0 else (6.0 if off52 >= -12.0 else (3.0 if off52 >= -20.0 else 0.0))
+    bw = int(item.get("base_weeks", 2))
+    base_pts = 7.0 if bw >= 6 else (5.0 if bw >= 4 else (3.0 if bw >= 2 else 1.0))
+    struct_pts = hi_pts + base_pts
+
+    # 5. Leading Sector Tailwind (0-10)
+    sec_tag = str(item.get("sector_tag", "")).upper()
+    ind_str = str(item.get("industry", "")).upper()
+    in_lead = any(
+        sec.replace("NIFTY ", "").upper() in sec_tag or sec.replace("NIFTY ", "").upper() in ind_str
+        for sec in (leading_sectors or [])
+    )
+    sec_pts = 10.0 if in_lead else 3.0
+
+    total = int(round(min(100.0, rs_pts + trend_pts + vol_pts + struct_pts + sec_pts)))
+    is_aplus = total >= 82 and rs_rank >= 88.0 and bool(item.get("stage2"))
+    grade = "A+" if is_aplus else ("A" if total >= 68 else "B")
+    return total, grade
+
+
 def analyze_stock(
     symbol: str,
     company: str,
@@ -392,9 +494,12 @@ def analyze_stock(
     if not (ema20 > ema50 and last_close >= ema20 * 0.985):
         return None
 
-    # 20D & 63D Relative Strength vs Nifty 500
+    # 20D, 2M (42D), 63D, 6M (126D), 1Y (252D) Returns & Relative Strength vs Nifty 500
     ret20 = float((last_close / float(close.iloc[-21]) - 1.0) * 100.0)
+    ret42 = float((last_close / float(close.iloc[-43]) - 1.0) * 100.0) if len(close) >= 43 else ret20
     ret63 = float((last_close / float(close.iloc[-64]) - 1.0) * 100.0)
+    ret126 = float((last_close / float(close.iloc[-127]) - 1.0) * 100.0) if len(close) >= 127 else ret63
+    ret252 = float((last_close / float(close.iloc[-252]) - 1.0) * 100.0) if len(close) >= 252 else ret126
     rs_raw = 0.4 * (ret20 - bench_ret20) + 0.6 * (ret63 - bench_ret63)
 
     # RS New High (20-session RS line breakout vs benchmark)
@@ -432,12 +537,24 @@ def analyze_stock(
         and (last_low <= ema10 * 1.015 or last_low <= ema20 * 1.015)
     )
 
-    # Consolidation Pivot (20D/50D)
+    # Consolidation Pivot (20D/50D), Base Duration & Dual Trail Floors
     pivot_20 = float(high.iloc[-21:-1].max())
     pivot_50 = float(high.iloc[-51:-1].max())
     pivot = pivot_20 if (pivot_50 - pivot_20) / pivot_20 > 0.06 else pivot_50
     base_low_10 = float(low.iloc[-10:].min())
     low_5d = float(low.iloc[-5:].min())
+    dc20_low = round(float(low.iloc[-20:].min()), 2)
+    st_10_3, _st_dir = compute_supertrend_sma(df, period=10, mult=3.0)
+
+    # Estimate base duration in weeks (consecutive prior sessions trading below pivot * 1.015 & within 25% of pivot)
+    prior_closes = close.iloc[:-1].to_numpy(dtype=float)
+    base_days = 0
+    for c_val in reversed(prior_closes[-120:]):
+        if pivot * 0.75 <= c_val <= pivot * 1.015:
+            base_days += 1
+        else:
+            break
+    base_weeks = max(1, round(base_days / 5.0))
 
     dist_from_pivot_pct = ((last_close - pivot) / pivot) * 100.0
     dist_from_ema10_pct = ((last_close - ema10) / ema10) * 100.0
@@ -466,11 +583,17 @@ def analyze_stock(
         "pct_off_52w": pct_off_52w,
         "rs_new_high": rs_new_high,
         "ret_20d": round(ret20, 2),
+        "ret_2m": round(ret42, 2),
         "ret_63d": round(ret63, 2),
+        "ret_6m": round(ret126, 2),
+        "ret_1y": round(ret252, 2),
         "rs_raw": rs_raw,
         "pivot": round(pivot, 2),
         "base_low_10": round(base_low_10, 2),
         "low_5d": round(low_5d, 2),
+        "st_10_3": st_10_3,
+        "dc20_low": dc20_low,
+        "base_weeks": base_weeks,
         "dist_from_pivot_pct": round(dist_from_pivot_pct, 2),
         "dist_from_ema10_pct": round(dist_from_ema10_pct, 2),
         "dist_from_ema20_pct": round(dist_from_ema20_pct, 2),
@@ -482,6 +605,7 @@ def classify_and_enrich(
     records: list[dict[str, Any]],
     tradepulse_url: str,
     size_multiplier: float,
+    leading_sectors: list[str] | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     if not records:
         return [], [], [], []
@@ -593,7 +717,14 @@ def classify_and_enrich(
             "high_52w": r["high_52w"],
             "pct_off_52w": r["pct_off_52w"],
             "ret_20d": r["ret_20d"],
+            "ret_2m": r["ret_2m"],
             "ret_63d": r["ret_63d"],
+            "ret_6m": r["ret_6m"],
+            "ret_1y": r["ret_1y"],
+            "st_10_3": r["st_10_3"],
+            "dc20_low": r["dc20_low"],
+            "base_weeks": r["base_weeks"],
+            "dist_from_ema20_pct": r["dist_from_ema20_pct"],
             "turnover_cr": r["turnover_cr"],
             "vol_ratio": r["vol_ratio"],
             "vcp_ratio": r["vcp_ratio"],
@@ -648,6 +779,10 @@ def classify_and_enrich(
                 }
             )
 
+            score, grade = compute_top_trader_score(item, leading_sectors or [])
+            item["setup_score"] = score
+            item["setup_grade"] = grade
+
             if setup_type in {"Breakout Ready", "Darvas / 52W"}:
                 breakout_ready.append(item)
             elif setup_type == "Pocket Pivot":
@@ -655,14 +790,18 @@ def classify_and_enrich(
             else:
                 ema_pullback.append(item)
         else:
+            item["setup_score"] = 45
+            item["setup_grade"] = "WAIT"
             extended.append(item)
 
-    breakout_ready.sort(key=lambda x: (x["volume_confirmed"], x["rs_new_high"], x["rs_rank"], -x["vcp_ratio"]), reverse=True)
-    pocket_pivots.sort(key=lambda x: (x["rs_new_high"], x["rs_rank"], -x["risk_pct"]), reverse=True)
-    ema_pullback.sort(key=lambda x: (x["rs_new_high"], x["rs_rank"], -x["risk_pct"]), reverse=True)
+    rank_key = lambda x: (x["setup_score"], x["rs_rank"], x["rs_new_high"], -x["vcp_ratio"])
+    breakout_ready.sort(key=rank_key, reverse=True)
+    pocket_pivots.sort(key=rank_key, reverse=True)
+    ema_pullback.sort(key=rank_key, reverse=True)
     extended.sort(key=lambda x: x["rs_rank"], reverse=True)
 
-    return breakout_ready[:20], ema_pullback[:20], pocket_pivots[:15], extended[:15]
+    # No artificial cap: return every qualifying setup ranked by Top-Trader Score
+    return breakout_ready, ema_pullback, pocket_pivots, extended
 
 
 def send_telegram_summary(payload: dict[str, Any]) -> None:
@@ -685,16 +824,22 @@ def send_telegram_summary(payload: dict[str, Any]) -> None:
     def fmt_row(s: dict[str, Any]) -> str:
         rs_star = "★" if s.get("rs_new_high") else ""
         return (
-            f"• {s['symbol']} (RS {s['rs_rank']}{rs_star}, {s['pct_off_52w']}% 52W) "
-            f"| Buy ₹{s['buy_zone'][0]}–{s['buy_zone'][1]} | SL ₹{s['initial_stop']} ({s['risk_pct']}%)"
+            f"• [{s.get('setup_grade', 'A')} {s.get('setup_score', 0)}] {s['symbol']} "
+            f"(RS {s['rs_rank']}{rs_star}, 6M {s.get('ret_6m', s['ret_63d']):+.0f}%) "
+            f"| Buy ₹{s['buy_zone'][0]}–{s['buy_zone'][1]} | SL ₹{s['initial_stop']} ({s['risk_pct']}%) | BE ₹{s['be_trigger_2r']}"
         )
 
-    for title, key in [("Breakout / VCP:", "breakout_ready"), ("Pocket Pivots:", "pocket_pivots"), ("EMA Pullbacks:", "ema_pullback")]:
-        items = payload.get(key, [])[:4]
-        if items:
-            lines.append(title)
-            lines.extend(fmt_row(s) for s in items)
-            lines.append("")
+    actionable = [s for s in payload.get("setups", []) if s.get("setup_type") != "Extended"]
+    aplus = [s for s in actionable if s.get("setup_grade") == "A+"]
+    grade_a = [s for s in actionable if s.get("setup_grade") == "A"]
+    if aplus:
+        lines.append(f"Champion A+ Setups ({len(aplus)}):")
+        lines.extend(fmt_row(s) for s in aplus)
+        lines.append("")
+    if grade_a:
+        lines.append(f"Grade A Setups ({len(grade_a)}):")
+        lines.extend(fmt_row(s) for s in grade_a[:10])
+        lines.append("")
 
     if not any(payload.get(k) for k in ("breakout_ready", "pocket_pivots", "ema_pullback")):
         lines.append("No A+ Breakout, Pocket Pivot, or Pullback setups met criteria today.")
@@ -767,9 +912,15 @@ def main() -> int:
         analyzed,
         tradepulse_url=args.tradepulse_url,
         size_multiplier=tracker_ctx["size_multiplier"],
+        leading_sectors=leading_sectors,
     )
 
-    unified_setups = breakout_ready + pocket_pivots + ema_pullback + extended
+    actionable = sorted(
+        breakout_ready + pocket_pivots + ema_pullback,
+        key=lambda x: (x["setup_score"], x["rs_rank"], x["rs_new_high"]),
+        reverse=True,
+    )
+    unified_setups = actionable + extended
 
     payload = {
         "generated_at_ist": now_ist.isoformat(timespec="seconds"),
