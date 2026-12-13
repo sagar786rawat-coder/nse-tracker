@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 """
-NSE Midcap 150 & Smallcap 250 Stock Scanner & Buy-Zone Engine (Pro)
+NSE Next 50, Midcap 150, Smallcap 250 & Microcap 250 Stock Scanner (Pro)
 Bridges the NSE Sector Rotation Tracker (nse-tracker), NSE Setup Finder, and TradePulse.
 
 Computes:
-  - EMA Stack (10/20/50), 20D/63D Relative Strength vs Nifty 500, and RS New High (20D)
-  - Volatility Contraction Ratio (VCP = ATR10 / ATR30) & 20D Liquidity (₹ Cr)
-  - 52-Week High Proximity (% off 52W High)
-  - 5 Strategy Tags: Breakout Ready, EMA Pullback, RS Leader, Darvas / 52W, Pocket Pivot (+ Extended)
-  - Actionable Buy Zones, 1.5x ATR / Base Low Initial Stops, 2R/3R Targets & TradePulse URLs
+  - 4-Index Universe: NIFTY NEXT 50, NIFTY MIDCAP 150, NIFTY SMALLCAP 250, NIFTY MICROCAP 250
+  - Official NSE Price Band Filter (>= 10% circuit band / No Band EQ series only; excludes 2%/5%/T2T)
+  - EMA Stack (10/20/50/200), 2M/6M/1Y Returns, RS Rank vs Nifty 500, and RS New High (20D)
+  - Volatility Contraction Ratio (VCP = ATR10 / ATR30), Base Weeks & Dual Trail (ST 10/3 + 20D Low)
+  - Unified 0-100 Top-Trader Setup Score (Minervini / O'Neil / Qullamaggie) with uncapped web output
+  - Telegram alerts for Top 15 Champion A+ setups only
 """
 
 from __future__ import annotations
@@ -43,15 +44,26 @@ DEFAULT_TRADEPULSE_URL = os.getenv(
 )
 
 UNIVERSE_SOURCES = {
-    "MIDCAP 150": [
+    "NIFTY NEXT 50": [
+        "https://www.niftyindices.com/IndexConstituent/ind_niftynext50list.csv",
+        "https://nsearchives.nseindia.com/content/indices/ind_niftynext50list.csv",
+    ],
+    "NIFTY MIDCAP 150": [
         "https://www.niftyindices.com/IndexConstituent/ind_niftymidcap150list.csv",
         "https://nsearchives.nseindia.com/content/indices/ind_niftymidcap150list.csv",
     ],
-    "SMALLCAP 250": [
+    "NIFTY SMALLCAP 250": [
         "https://www.niftyindices.com/IndexConstituent/ind_niftysmallcap250list.csv",
         "https://nsearchives.nseindia.com/content/indices/ind_niftysmallcap250list.csv",
     ],
+    "NIFTY MICROCAP 250": [
+        "https://www.niftyindices.com/IndexConstituent/ind_niftymicrocap250_list.csv",
+        "https://nsearchives.nseindia.com/content/indices/ind_niftymicrocap250_list.csv",
+    ],
 }
+
+NSE_PRICE_BAND_URL = "https://nsearchives.nseindia.com/content/equities/sec_list.csv"
+MIN_CIRCUIT_BAND_PCT = float(os.getenv("MIN_CIRCUIT_BAND_PCT", "10.0"))
 
 HTTP_HEADERS = {
     "User-Agent": (
@@ -228,7 +240,12 @@ def load_universe(cache_path: Path, refresh: bool = False) -> pd.DataFrame:
         age_days = (time.time() - cache_path.stat().st_mtime) / 86400.0
         if age_days < 7.0:
             cached = pd.read_csv(cache_path)
-            if not cached.empty and {"Symbol", "Industry", "CapTier"}.issubset(cached.columns):
+            if (
+                not cached.empty
+                and {"Symbol", "Industry", "CapTier"}.issubset(cached.columns)
+                and "NIFTY MICROCAP 250" in set(cached["CapTier"].astype(str))
+                and "NIFTY NEXT 50" in set(cached["CapTier"].astype(str))
+            ):
                 return cached
 
     for tier, urls in UNIVERSE_SOURCES.items():
@@ -263,8 +280,65 @@ def load_universe(cache_path: Path, refresh: bool = False) -> pd.DataFrame:
         return pd.read_csv(cache_path)
 
     raise RuntimeError(
-        "Unable to load Nifty Midcap 150 / Smallcap 250 constituents from NSE and no cached data/universe.csv exists."
+        "Unable to load NSE index constituents and no cached data/universe.csv exists."
     )
+
+
+def fetch_nse_price_bands() -> dict[str, tuple[str, str]]:
+    """
+    Fetch official NSE sec_list.csv returning {SYMBOL: (series, band_str)}.
+    Excludes < 10% circuit stocks (2% / 5% bands and BE/BZ/ST Trade-to-Trade series).
+    """
+    try:
+        resp = requests.get(NSE_PRICE_BAND_URL, headers=HTTP_HEADERS, timeout=25)
+        if resp.ok and "Band" in resp.text:
+            df = pd.read_csv(io.StringIO(resp.text))
+            bands: dict[str, tuple[str, str]] = {}
+            for row in df.itertuples(index=False):
+                sym = str(getattr(row, "Symbol", "")).strip().upper()
+                ser = str(getattr(row, "Series", "")).strip().upper()
+                band = str(getattr(row, "Band", "")).strip()
+                if not sym:
+                    continue
+                if sym not in bands or ser == "EQ":
+                    bands[sym] = (ser, band)
+            print(f"[INFO] Loaded official NSE price bands for {len(bands)} securities.")
+            return bands
+    except Exception as exc:
+        print(f"[WARN] Could not fetch NSE sec_list.csv price bands: {exc}")
+    return {}
+
+
+def is_eligible_circuit_band(symbol: str, price_bands: dict[str, tuple[str, str]]) -> tuple[bool, str]:
+    """Return (eligible, display_band). Rejects <10% bands (2%, 5%) and non-EQ T2T series."""
+    if not price_bands or symbol not in price_bands:
+        return True, "N/A"
+    ser, band = price_bands[symbol]
+    if ser != "EQ":
+        return False, f"{ser} ({band}%)"
+    if band.lower() == "no band":
+        return True, "No Band"
+    try:
+        band_val = float(band)
+        return (band_val >= MIN_CIRCUIT_BAND_PCT), f"{int(band_val)}%"
+    except ValueError:
+        return True, band
+
+
+def has_low_circuit_locks(df: pd.DataFrame) -> bool:
+    """Fallback OHLCV detector if NSE sec_list.csv is unavailable: flags >=2 sessions locked at ~2% or ~5%."""
+    if len(df) < 25:
+        return False
+    win = df.iloc[-60:].copy()
+    prev_c = win["Close"].shift(1)
+    pct_chg = ((win["Close"] - prev_c) / prev_c).abs() * 100.0
+    rng_pct = ((win["High"] - win["Low"]) / prev_c).abs() * 100.0
+    locked_low_band = (
+        ((pct_chg >= 1.85) & (pct_chg <= 2.15) & (rng_pct <= 0.5))
+        | ((pct_chg >= 4.80) & (pct_chg <= 5.15) & (rng_pct <= 1.0))
+        | ((win["High"] == win["Low"]) & (pct_chg >= 1.80) & (pct_chg <= 5.20))
+    )
+    return int(locked_low_band.sum()) >= 2
 
 
 def industry_to_primary_sector(industry: str) -> str:
@@ -408,7 +482,6 @@ def compute_top_trader_score(item: dict[str, Any], leading_sectors: list[str]) -
         rs_pts += 5.0
 
     # 2. Trend & Tightness (0-25)
-    # Breakouts/Darvas: reward VCP contraction; EMA Pullbacks: reward tight stop risk (post-breakout ATR10 is naturally > ATR30)
     stage2_pts = 8.0 if item.get("stage2") else 0.0
     stype = item.get("setup_type", "")
     if stype == "EMA Pullback":
@@ -422,8 +495,6 @@ def compute_top_trader_score(item: dict[str, Any], leading_sectors: list[str]) -
     trend_pts = stage2_pts + tight_pts + ext_pts
 
     # 3. Institutional Volume (0-20)
-    # Pre-breakout coil inside Darvas/VCP box or EMA Pullback: reward quiet volume dry-up (<= 0.85x)
-    # Active breakout above pivot or Pocket Pivot: reward institutional volume surge (>= 1.5x)
     ud = float(item.get("ud_vol_ratio", 1.0))
     ud_pts = 10.0 if ud >= 1.50 else (7.0 if ud >= 1.25 else (4.0 if ud >= 1.05 else 0.0))
     vol = float(item.get("vol_ratio", 1.0))
@@ -466,6 +537,7 @@ def analyze_stock(
     bench_series: pd.Series | None,
     bench_ret20: float,
     bench_ret63: float,
+    price_band: str = "N/A",
 ) -> dict[str, Any] | None:
     if len(df) < 70:
         return None
@@ -576,6 +648,7 @@ def analyze_stock(
         "industry": industry,
         "sector_tag": industry_to_primary_sector(industry),
         "cap_tier": cap_tier,
+        "price_band": price_band,
         "close": round(last_close, 2),
         "ema10": round(ema10, 2),
         "ema20": round(ema20, 2),
@@ -719,6 +792,7 @@ def classify_and_enrich(
             "industry": r["industry"],
             "sector_tag": r["sector_tag"],
             "cap_tier": r["cap_tier"],
+            "price_band": r.get("price_band", "N/A"),
             "setup_type": setup_type,
             "strategies": strategies,
             "close": close,
@@ -835,30 +909,31 @@ def send_telegram_summary(payload: dict[str, Any]) -> None:
     def fmt_row(s: dict[str, Any]) -> str:
         rs_star = "★" if s.get("rs_new_high") else ""
         return (
-            f"• [{s.get('setup_grade', 'A')} {s.get('setup_score', 0)}] {s['symbol']} "
+            f"• [{s.get('setup_grade', 'A')} {s.get('setup_score', 0)}] {s['symbol']} ({s.get('cap_tier', '').replace('NIFTY ', '')}) "
             f"(RS {s['rs_rank']}{rs_star}, 6M {s.get('ret_6m', s['ret_63d']):+.0f}%) "
             f"| Buy ₹{s['buy_zone'][0]}–{s['buy_zone'][1]} | SL ₹{s['initial_stop']} ({s['risk_pct']}%) | BE ₹{s['be_trigger_2r']}"
         )
 
     actionable = [s for s in payload.get("setups", []) if s.get("setup_type") != "Extended"]
     aplus = [s for s in actionable if s.get("setup_grade") == "A+"]
-    grade_a = [s for s in actionable if s.get("setup_grade") == "A"]
+    max_tg_alerts = 15
     if aplus:
-        lines.append(f"Champion A+ Setups ({len(aplus)}):")
-        lines.extend(fmt_row(s) for s in aplus)
-        lines.append("")
-    if grade_a:
-        lines.append(f"Grade A Setups ({len(grade_a)}):")
-        lines.extend(fmt_row(s) for s in grade_a[:10])
-        lines.append("")
+        shown = aplus[:max_tg_alerts]
+        lines.append(f"Top Champion A+ Setups ({len(shown)} of {len(aplus)}):")
+        lines.extend(fmt_row(s) for s in shown)
+        if len(aplus) > max_tg_alerts:
+            lines.append(f"... +{len(aplus) - max_tg_alerts} more A+ setups on NSE Setup Finder")
+    else:
+        lines.append(f"No Champion A+ setups today ({len(actionable)} Grade A/B setups on web).")
 
-    if not any(payload.get(k) for k in ("breakout_ready", "pocket_pivots", "ema_pullback")):
-        lines.append("No A+ Breakout, Pocket Pivot, or Pullback setups met criteria today.")
+    text = "\n".join(lines)
+    if len(text) > 3950:
+        text = text[:3920].rsplit("\n", 1)[0] + "\n... (truncated — view all on NSE Setup Finder)"
 
     try:
         requests.post(
             f"https://api.telegram.org/bot{token}/sendMessage",
-            json={"chat_id": chat_id, "text": "\n".join(lines)},
+            json={"chat_id": chat_id, "text": text},
             timeout=15,
         )
     except Exception as exc:
@@ -866,14 +941,14 @@ def send_telegram_summary(payload: dict[str, Any]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="NSE Midcap 150 & Smallcap 250 Setup Scanner Pro")
+    parser = argparse.ArgumentParser(description="NSE Next 50 / Midcap / Smallcap / Microcap Setup Scanner Pro")
     parser.add_argument("--tracker-dir", type=Path, default=None, help="Local path to nse-tracker repo")
     parser.add_argument("--tracker-url", type=str, default=DEFAULT_TRACKER_URL, help="Live nse-tracker Pages URL")
     parser.add_argument("--tradepulse-url", type=str, default=DEFAULT_TRADEPULSE_URL, help="Live TradePulse Pages URL")
     parser.add_argument("--universe-cache", type=Path, default=Path("data/universe.csv"), help="Cached NSE universe CSV")
     parser.add_argument("--output", type=Path, default=Path("setups.json"), help="Output JSON path")
     parser.add_argument("--sectors", type=str, default="", help="Comma-separated sector override")
-    parser.add_argument("--all-sectors", action="store_true", help="Ignore sector filter and scan full 400-stock universe")
+    parser.add_argument("--all-sectors", action="store_true", help="Ignore sector filter and scan full 700-stock universe")
     parser.add_argument("--refresh-universe", action="store_true", help="Force re-download of NSE constituent CSVs")
     args = parser.parse_args()
 
@@ -894,7 +969,21 @@ def main() -> int:
         else:
             print(f"[WARN] Sector filter matched only {len(filtered)} stocks; scanning full universe.")
 
-    print(f"[INFO] Scanning {len(universe)} NSE Midcap 150 / Smallcap 250 stocks...")
+    price_bands = fetch_nse_price_bands()
+    band_map: dict[str, str] = {}
+    excluded_low_band = 0
+    if price_bands:
+        keep_mask = []
+        for sym in universe["Symbol"].tolist():
+            ok, b_str = is_eligible_circuit_band(sym, price_bands)
+            band_map[sym] = b_str
+            keep_mask.append(ok)
+            if not ok:
+                excluded_low_band += 1
+        universe = universe[keep_mask].reset_index(drop=True)
+        print(f"[INFO] Excluded {excluded_low_band} stocks with <{int(MIN_CIRCUIT_BAND_PCT)}% circuit band / T2T series.")
+
+    print(f"[INFO] Scanning {len(universe)} stocks (Next 50 / Midcap 150 / Smallcap 250 / Microcap 250)...")
     bench_series, bench_ret20, bench_ret63 = fetch_benchmark_series()
 
     yf_tickers = [f"{sym}.NS" for sym in universe["Symbol"].tolist()]
@@ -906,6 +995,8 @@ def main() -> int:
         df = ohlcv_map.get(yf_sym)
         if df is None:
             continue
+        if not price_bands and has_low_circuit_locks(df):
+            continue
         metrics = analyze_stock(
             symbol=row.Symbol,
             company=getattr(row, "_1", row.Symbol),
@@ -915,6 +1006,7 @@ def main() -> int:
             bench_series=bench_series,
             bench_ret20=bench_ret20,
             bench_ret63=bench_ret63,
+            price_band=band_map.get(row.Symbol, "N/A"),
         )
         if metrics:
             analyzed.append(metrics)
