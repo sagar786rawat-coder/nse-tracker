@@ -1,0 +1,1522 @@
+#!/usr/bin/env python3
+"""
+NSE Midcap 150 & Smallcap 250 Stock Scanner & Buy-Zone Engine (Pro)
+Bridges the NSE Sector Rotation Tracker (nse-tracker), NSE Setup Finder, and TradePulse.
+
+Computes:
+  - EMA Stack (10/20/50), 20D/63D Relative Strength vs Nifty 500, and RS New High (20D)
+  - Volatility Contraction Ratio (VCP = ATR10 / ATR30) & 20D Liquidity (₹ Cr)
+  - 52-Week High Proximity (% off 52W High)
+  - 5 Strategy Tags: Breakout Ready, EMA Pullback, RS Leader, Darvas / 52W, Pocket Pivot (+ Extended)
+  - Actionable Buy Zones, 1.5x ATR / Base Low Initial Stops, 2R/3R Targets & TradePulse URLs
+"""
+
+from __future__ import annotations
+
+import argparse
+import io
+import json
+import math
+import os
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlencode
+from zoneinfo import ZoneInfo
+
+import numpy as np
+import pandas as pd
+import requests
+import yfinance as yf
+
+IST = ZoneInfo("Asia/Kolkata")
+
+DEFAULT_TRACKER_URL = os.getenv(
+    "TRACKER_BASE_URL",
+    "https://sagar786rawat-coder.github.io/nse-tracker",
+)
+DEFAULT_TRADEPULSE_URL = os.getenv(
+    "TRADEPULSE_BASE_URL",
+    "https://sagar786rawat-coder.github.io/tradepulse",
+)
+
+UNIVERSE_SOURCES = {
+    "NIFTY NEXT 50": [
+        "https://www.niftyindices.com/IndexConstituent/ind_niftynext50list.csv",
+        "https://nsearchives.nseindia.com/content/indices/ind_niftynext50list.csv",
+    ],
+    "NIFTY MIDCAP 150": [
+        "https://www.niftyindices.com/IndexConstituent/ind_niftymidcap150list.csv",
+        "https://nsearchives.nseindia.com/content/indices/ind_niftymidcap150list.csv",
+    ],
+    "NIFTY SMALLCAP 250": [
+        "https://www.niftyindices.com/IndexConstituent/ind_niftysmallcap250list.csv",
+        "https://nsearchives.nseindia.com/content/indices/ind_niftysmallcap250list.csv",
+    ],
+    "NIFTY MICROCAP 250": [
+        "https://www.niftyindices.com/IndexConstituent/ind_niftymicrocap250_list.csv",
+        "https://nsearchives.nseindia.com/content/indices/ind_niftymicrocap250_list.csv",
+    ],
+}
+
+NSE_PRICE_BAND_URL = "https://nsearchives.nseindia.com/content/equities/sec_list.csv"
+MIN_CIRCUIT_BAND_PCT = float(os.getenv("MIN_CIRCUIT_BAND_PCT", "10.0"))
+
+HTTP_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+    ),
+    "Accept": "text/csv,application/json,text/plain,*/*",
+    "Referer": "https://www.niftyindices.com/",
+}
+
+INDUSTRY_TO_SECTOR_MAP: dict[str, list[str]] = {
+    "Financial Services": ["NIFTY FIN SERVICE", "NIFTY BANK", "NIFTY PSU BANK", "NIFTY PVT BANK", "FINANCIAL"],
+    "Information Technology": ["NIFTY IT", "IT"],
+    "Automobile and Auto Components": ["NIFTY AUTO", "AUTO"],
+    "Healthcare": ["NIFTY PHARMA", "NIFTY HEALTHCARE", "PHARMA", "HEALTHCARE"],
+    "Fast Moving Consumer Goods": ["NIFTY FMCG", "FMCG"],
+    "Metals & Mining": ["NIFTY METAL", "METAL"],
+    "Oil Gas & Consumable Fuels": ["NIFTY ENERGY", "NIFTY OIL & GAS", "ENERGY"],
+    "Power": ["NIFTY ENERGY", "NIFTY INFRA", "ENERGY", "POWER"],
+    "Realty": ["NIFTY REALTY", "REALTY"],
+    "Media Entertainment & Publication": ["NIFTY MEDIA", "MEDIA"],
+    "Consumer Durables": ["NIFTY CONSUMER DURABLES", "CONSUMER DURABLES"],
+    "Consumer Services": ["NIFTY CONSUMPTION", "CONSUMPTION", "CONSUMER"],
+    "Capital Goods": ["NIFTY CAPITAL GOODS", "NIFTY INFRA", "NIFTY PSE", "NIFTY INDIA DEFENCE", "INFRA"],
+    "Construction": ["NIFTY INFRA", "NIFTY REALTY", "INFRA"],
+    "Construction Materials": ["NIFTY INFRA", "NIFTY COMMODITIES", "INFRA"],
+    "Chemicals": ["NIFTY COMMODITIES", "NIFTY PHARMA", "CHEMICALS"],
+    "Telecommunication": ["NIFTY INFRA", "NIFTY IT", "TELECOM"],
+    "Services": ["NIFTY INFRA", "NIFTY CONSUMPTION", "SERVICES"],
+    "Textiles": ["NIFTY CONSUMPTION", "TEXTILES"],
+    "Diversified": ["NIFTY INFRA", "NIFTY COMMODITIES"],
+    "Forest Materials": ["NIFTY COMMODITIES"],
+}
+
+MIN_TURNOVER_CR = float(os.getenv("MIN_TURNOVER_CR", "5.0"))
+MIN_PRICE = float(os.getenv("MIN_PRICE", "50.0"))
+BREAKOUT_RS_MIN = float(os.getenv("BREAKOUT_RS_MIN", "70.0"))
+PULLBACK_RS_MIN = float(os.getenv("PULLBACK_RS_MIN", "75.0"))
+MAX_RISK_PCT = float(os.getenv("MAX_RISK_PCT", "10.0"))
+BATCH_SIZE = int(os.getenv("YF_BATCH_SIZE", "50"))
+
+
+def load_json_source(local_path: Path | None, remote_url: str) -> dict[str, Any] | None:
+    if local_path and local_path.exists():
+        try:
+            return json.loads(local_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            print(f"[WARN] Could not parse local {local_path}: {exc}")
+    try:
+        resp = requests.get(remote_url, headers=HTTP_HEADERS, timeout=20)
+        if resp.ok:
+            return resp.json()
+    except Exception as exc:
+        print(f"[WARN] Could not fetch {remote_url}: {exc}")
+    return None
+
+
+def load_csv_source(local_path: Path | None, remote_url: str) -> pd.DataFrame | None:
+    if local_path and local_path.exists():
+        try:
+            return pd.read_csv(local_path)
+        except Exception as exc:
+            print(f"[WARN] Could not parse local {local_path}: {exc}")
+    try:
+        resp = requests.get(remote_url, headers=HTTP_HEADERS, timeout=20)
+        if resp.ok and len(resp.text.strip()) > 0:
+            return pd.read_csv(io.StringIO(resp.text))
+    except Exception as exc:
+        print(f"[WARN] Could not fetch {remote_url}: {exc}")
+    return None
+
+
+def extract_tracker_context(
+    tracker_dir: Path | None,
+    tracker_url: str,
+    sector_override: list[str] | None = None,
+) -> dict[str, Any]:
+    meta = load_json_source(
+        tracker_dir / "last_updated.json" if tracker_dir else None,
+        f"{tracker_url.rstrip('/')}/last_updated.json",
+    ) or {}
+    eod_df = load_csv_source(
+        tracker_dir / "eod_data.csv" if tracker_dir else None,
+        f"{tracker_url.rstrip('/')}/eod_data.csv",
+    )
+
+    regime = str(
+        meta.get("regime")
+        or meta.get("market_regime")
+        or meta.get("tradepulse_regime", {}).get("status", "")
+    ).upper()
+    regime_score = meta.get("regime_score") or meta.get("tradepulse_regime", {}).get("score")
+
+    if regime not in {"GREEN", "YELLOW", "RED"}:
+        if isinstance(regime_score, (int, float)):
+            regime = "GREEN" if regime_score >= 7 else ("YELLOW" if regime_score >= 4 else "RED")
+        else:
+            regime = "GREEN"
+
+    leading_sectors: list[str] = []
+    if sector_override:
+        leading_sectors = [s.strip().upper() for s in sector_override if s.strip()]
+    else:
+        for key in ("leading_sectors", "top_sectors", "active_sectors"):
+            if isinstance(meta.get(key), list) and meta[key]:
+                leading_sectors = [str(s).strip().upper() for s in meta[key]]
+                break
+        if not leading_sectors and eod_df is not None and not eod_df.empty:
+            leading_sectors = derive_top_sectors_from_eod(eod_df, regime)
+
+    size_multiplier = {"GREEN": 1.0, "YELLOW": 0.5, "RED": 0.0}[regime]
+
+    return {
+        "regime": regime,
+        "regime_score": regime_score,
+        "size_multiplier": size_multiplier,
+        "leading_sectors": leading_sectors,
+        "tracker_updated": meta.get("last_updated") or meta.get("updated_at"),
+    }
+
+
+def derive_top_sectors_from_eod(eod_df: pd.DataFrame, regime: str) -> list[str]:
+    cols_lower = {c.lower(): c for c in eod_df.columns}
+    exclude_keywords = ("NIFTY 50", "NIFTY 100", "NIFTY NEXT 50", "MIDCAP", "SMALLCAP", "VIX", "GOLD", "SILVER")
+
+    name_col = cols_lower.get("sector") or cols_lower.get("name") or cols_lower.get("index") or cols_lower.get("symbol")
+    quad_col = cols_lower.get("quadrant") or cols_lower.get("rrg_quadrant")
+    ret20_col = cols_lower.get("ret_20d") or cols_lower.get("return_20d") or cols_lower.get("20d_return")
+
+    if name_col and quad_col:
+        mask = eod_df[quad_col].astype(str).str.upper().isin(["LEADING", "IMPROVING"])
+        candidates = eod_df.loc[mask, name_col].astype(str).str.upper().tolist()
+        filtered = [c for c in candidates if not any(k in c for k in exclude_keywords)]
+        if filtered:
+            return filtered[:2] if regime == "YELLOW" else filtered[:6]
+
+    if name_col and ret20_col:
+        df_s = eod_df.copy()
+        df_s[ret20_col] = pd.to_numeric(df_s[ret20_col], errors="coerce")
+        df_s = df_s.dropna(subset=[ret20_col]).sort_values(ret20_col, ascending=False)
+        candidates = [
+            str(x).upper()
+            for x in df_s[name_col].tolist()
+            if not any(k in str(x).upper() for k in exclude_keywords)
+        ]
+        if candidates:
+            return candidates[:2] if regime == "YELLOW" else candidates[:5]
+
+    if len(eod_df) >= 21:
+        numeric_cols = eod_df.select_dtypes(include=[np.number]).columns.tolist()
+        scores: list[tuple[str, float]] = []
+        for col in numeric_cols:
+            up = col.upper()
+            if any(k in up for k in exclude_keywords):
+                continue
+            series = eod_df[col].dropna()
+            if len(series) < 21:
+                continue
+            ret_20 = (series.iloc[-1] / series.iloc[-21] - 1.0) * 100.0
+            ema_20 = series.ewm(span=20, adjust=False).mean().iloc[-1]
+            if series.iloc[-1] > ema_20:
+                scores.append((up, ret_20))
+        scores.sort(key=lambda item: item[1], reverse=True)
+        top_n = 2 if regime == "YELLOW" else 5
+        return [s[0] for s in scores[:top_n]]
+
+    return []
+
+
+def load_universe(cache_path: Path, refresh: bool = False) -> pd.DataFrame:
+    frames: list[pd.DataFrame] = []
+
+    if not refresh and cache_path.exists():
+        age_days = (time.time() - cache_path.stat().st_mtime) / 86400.0
+        if age_days < 7.0:
+            cached = pd.read_csv(cache_path)
+            if (
+                not cached.empty
+                and {"Symbol", "Industry", "CapTier"}.issubset(cached.columns)
+                and "NIFTY MICROCAP 250" in set(cached["CapTier"].astype(str))
+                and "NIFTY NEXT 50" in set(cached["CapTier"].astype(str))
+            ):
+                return cached
+
+    for tier, urls in UNIVERSE_SOURCES.items():
+        fetched = None
+        for url in urls:
+            try:
+                resp = requests.get(url, headers=HTTP_HEADERS, timeout=25)
+                if resp.ok and "Symbol" in resp.text:
+                    df = pd.read_csv(io.StringIO(resp.text))
+                    df["CapTier"] = tier
+                    fetched = df
+                    break
+            except Exception as exc:
+                print(f"[WARN] Failed fetching {tier} from {url}: {exc}")
+        if fetched is not None:
+            frames.append(fetched)
+
+    if frames:
+        combined = pd.concat(frames, ignore_index=True)
+        combined["Symbol"] = combined["Symbol"].astype(str).str.strip().str.upper()
+        combined["Industry"] = combined["Industry"].astype(str).str.strip()
+        if "Company Name" not in combined.columns:
+            combined["Company Name"] = combined["Symbol"]
+        combined = combined[~combined["Symbol"].str.contains("DUMMY| ", regex=True)]
+        combined = combined.drop_duplicates(subset=["Symbol"], keep="first")
+        cache_path.parent.mkdir(parents=True, exist_ok=True)
+        combined[["Symbol", "Company Name", "Industry", "CapTier"]].to_csv(cache_path, index=False)
+        return combined[["Symbol", "Company Name", "Industry", "CapTier"]]
+
+    if cache_path.exists():
+        print("[WARN] Live NSE constituent fetch failed; falling back to cached universe.csv")
+        return pd.read_csv(cache_path)
+
+    raise RuntimeError(
+        "Unable to load Nifty Midcap 150 / Smallcap 250 constituents from NSE and no cached data/universe.csv exists."
+    )
+
+
+def fetch_nse_price_bands() -> dict[str, tuple[str, str]]:
+    """
+    Fetch official NSE sec_list.csv returning {SYMBOL: (series, band_str)}.
+    Excludes < 10% circuit stocks (2% / 5% bands and BE/BZ/ST Trade-to-Trade series).
+    """
+    try:
+        resp = requests.get(NSE_PRICE_BAND_URL, headers=HTTP_HEADERS, timeout=25)
+        if resp.ok and "Band" in resp.text:
+            df = pd.read_csv(io.StringIO(resp.text))
+            bands: dict[str, tuple[str, str]] = {}
+            for row in df.itertuples(index=False):
+                sym = str(getattr(row, "Symbol", "")).strip().upper()
+                ser = str(getattr(row, "Series", "")).strip().upper()
+                band = str(getattr(row, "Band", "")).strip()
+                if not sym:
+                    continue
+                # Prefer EQ row if symbol appears in multiple series
+                if sym not in bands or ser == "EQ":
+                    bands[sym] = (ser, band)
+            print(f"[INFO] Loaded official NSE price bands for {len(bands)} securities.")
+            return bands
+    except Exception as exc:
+        print(f"[WARN] Could not fetch NSE sec_list.csv price bands: {exc}")
+    return {}
+
+
+def is_eligible_circuit_band(symbol: str, price_bands: dict[str, tuple[str, str]]) -> tuple[bool, str]:
+    """Return (eligible, display_band). Rejects <10% bands (2%, 5%) and non-EQ T2T series."""
+    if not price_bands or symbol not in price_bands:
+        return True, "N/A"
+    ser, band = price_bands[symbol]
+    if ser != "EQ":
+        return False, f"{ser} ({band}%)"
+    if band.lower() == "no band":
+        return True, "No Band"
+    try:
+        band_val = float(band)
+        return (band_val >= MIN_CIRCUIT_BAND_PCT), f"{int(band_val)}%"
+    except ValueError:
+        return True, band
+
+
+def has_low_circuit_locks(df: pd.DataFrame) -> bool:
+    """Fallback OHLCV detector if NSE sec_list.csv is unavailable: flags >=2 sessions locked at ~2% or ~5%."""
+    if len(df) < 25:
+        return False
+    win = df.iloc[-60:].copy()
+    prev_c = win["Close"].shift(1)
+    pct_chg = ((win["Close"] - prev_c) / prev_c).abs() * 100.0
+    rng_pct = ((win["High"] - win["Low"]) / prev_c).abs() * 100.0
+    locked_low_band = (
+        ((pct_chg >= 1.85) & (pct_chg <= 2.15) & (rng_pct <= 0.5))
+        | ((pct_chg >= 4.80) & (pct_chg <= 5.15) & (rng_pct <= 1.0))
+        | ((win["High"] == win["Low"]) & (pct_chg >= 1.80) & (pct_chg <= 5.20))
+    )
+    return int(locked_low_band.sum()) >= 2
+
+
+def industry_to_primary_sector(industry: str) -> str:
+    tags = INDUSTRY_TO_SECTOR_MAP.get(industry)
+    return tags[0] if tags else industry.upper()
+
+
+def industry_matches_leading_sectors(industry: str, leading_sectors: list[str]) -> bool:
+    if not leading_sectors:
+        return True
+    mapped_tags = INDUSTRY_TO_SECTOR_MAP.get(industry, [industry.upper()])
+    for sector in leading_sectors:
+        s_up = sector.upper()
+        for tag in mapped_tags:
+            if tag in s_up or s_up in tag:
+                return True
+    return False
+
+
+def download_ohlcv_batch(tickers: list[str], period: str = "18mo") -> dict[str, pd.DataFrame]:
+    results: dict[str, pd.DataFrame] = {}
+    for i in range(0, len(tickers), BATCH_SIZE):
+        chunk = tickers[i : i + BATCH_SIZE]
+        try:
+            raw = yf.download(
+                tickers=chunk,
+                period=period,
+                interval="1d",
+                group_by="ticker",
+                auto_adjust=True,
+                progress=False,
+                threads=True,
+            )
+            if raw.empty:
+                continue
+            if len(chunk) == 1:
+                df = raw.dropna(subset=["Close"]).copy()
+                if not df.empty:
+                    results[chunk[0]] = df
+            else:
+                for t in chunk:
+                    if t in raw.columns.get_level_values(0):
+                        df = raw[t].dropna(subset=["Close"]).copy()
+                        if not df.empty:
+                            results[t] = df
+        except Exception as exc:
+            print(f"[WARN] Batch download error ({i}..{i + len(chunk)}): {exc}")
+        time.sleep(0.4)
+    return results
+
+
+def fetch_benchmark_series() -> tuple[pd.Series | None, float, float]:
+    """Fetch Nifty 500 (^CRSLDX, fallback ^NSEI) 1Y close series + 20D/63D returns."""
+    for symbol in ("^CRSLDX", "^NSEI"):
+        try:
+            df = yf.download(symbol, period="1y", interval="1d", auto_adjust=True, progress=False)
+            if isinstance(df.columns, pd.MultiIndex):
+                df.columns = df.columns.get_level_values(0)
+            close = df["Close"].dropna()
+            if len(close) >= 64:
+                ret20 = float((close.iloc[-1] / close.iloc[-21] - 1.0) * 100.0)
+                ret63 = float((close.iloc[-1] / close.iloc[-64] - 1.0) * 100.0)
+                return close, ret20, ret63
+        except Exception:
+            continue
+    return None, 0.0, 0.0
+
+
+def compute_atr(df: pd.DataFrame, period: int = 14) -> pd.Series:
+    high = df["High"]
+    low = df["Low"]
+    prev_close = df["Close"].shift(1)
+    tr = pd.concat(
+        [(high - low), (high - prev_close).abs(), (low - prev_close).abs()],
+        axis=1,
+    ).max(axis=1)
+    return tr.rolling(window=period).mean()
+
+
+def compute_supertrend_sma(df: pd.DataFrame, period: int = 10, mult: float = 3.0) -> tuple[float, int]:
+    """Standard SuperTrend(period, mult) using SMA ATR — matches Champion Dual Trail."""
+    close = df["Close"].to_numpy(dtype=float)
+    high = df["High"].to_numpy(dtype=float)
+    low = df["Low"].to_numpy(dtype=float)
+    atr = compute_atr(df, period).to_numpy(dtype=float)
+    n = len(close)
+    if n < period + 2:
+        return round(float(low[-1]), 2), 1
+
+    hl2 = (high + low) / 2.0
+    upper_basic = hl2 + mult * atr
+    lower_basic = hl2 - mult * atr
+    upper = upper_basic.copy()
+    lower = lower_basic.copy()
+    direction = np.ones(n, dtype=int)
+
+    for i in range(1, n):
+        if np.isnan(atr[i]):
+            continue
+        if np.isnan(upper[i - 1]):
+            upper[i] = upper_basic[i]
+        elif upper_basic[i] < upper[i - 1] or close[i - 1] > upper[i - 1]:
+            upper[i] = upper_basic[i]
+        else:
+            upper[i] = upper[i - 1]
+
+        if np.isnan(lower[i - 1]):
+            lower[i] = lower_basic[i]
+        elif lower_basic[i] > lower[i - 1] or close[i - 1] < lower[i - 1]:
+            lower[i] = lower_basic[i]
+        else:
+            lower[i] = lower[i - 1]
+
+        if direction[i - 1] == 1:
+            direction[i] = -1 if close[i] < lower[i] else 1
+        else:
+            direction[i] = 1 if close[i] > upper[i] else -1
+
+    val = lower[-1] if direction[-1] == 1 else upper[-1]
+    if np.isnan(val):
+        val = float(low[-1])
+    return round(float(val), 2), int(direction[-1])
+
+
+def compute_top_trader_score(item: dict[str, Any], leading_sectors: list[str]) -> tuple[int, str]:
+    """
+    Unified 0-100 Top-Trader Setup Score (Minervini / O'Neil / Qullamaggie):
+      1. Relative Strength Leadership : 30 pts (RS Rank 0-25 + RS New High 5)
+      2. Trend & VCP Tightness        : 25 pts (Stage 2 +8, VCP +12, <=8% above 20-EMA +5)
+      3. Institutional Volume         : 20 pts (20D U/D Vol +10, Action-day vol +10)
+      4. 52W High & Base Quality      : 15 pts (52W proximity +8, Base duration +7)
+      5. Leading Sector Tailwind      : 10 pts (Leading sector +10, else +3)
+    """
+    if item.get("setup_type") == "Extended":
+        return 45, "WAIT"
+
+    # 1. RS Leadership (0-30)
+    rs_rank = float(item.get("rs_rank", 60.0))
+    rs_pts = min(25.0, max(0.0, (rs_rank - 65.0) * (25.0 / 35.0)))
+    if item.get("rs_new_high"):
+        rs_pts += 5.0
+
+    # 2. Trend & Tightness (0-25)
+    # Breakouts/Darvas: reward VCP contraction; EMA Pullbacks: reward tight stop risk (post-breakout ATR10 is naturally > ATR30)
+    stage2_pts = 8.0 if item.get("stage2") else 0.0
+    stype = item.get("setup_type", "")
+    if stype == "EMA Pullback":
+        rk = float(item.get("risk_pct", 6.0))
+        tight_pts = 12.0 if rk <= 4.5 else (9.0 if rk <= 5.5 else (5.0 if rk <= 6.5 else 2.0))
+    else:
+        vcp = float(item.get("vcp_ratio", 1.0))
+        tight_pts = 12.0 if vcp <= 0.75 else (9.0 if vcp <= 0.85 else (5.0 if vcp <= 0.95 else 1.0))
+    dist20 = float(item.get("dist_from_ema20_pct", 5.0))
+    ext_pts = 5.0 if dist20 <= 4.0 else (3.0 if dist20 <= 8.0 else 0.0)
+    trend_pts = stage2_pts + tight_pts + ext_pts
+
+    # 3. Institutional Volume (0-20)
+    # Pre-breakout coil inside Darvas/VCP box or EMA Pullback: reward quiet volume dry-up (<= 0.85x)
+    # Active breakout above pivot or Pocket Pivot: reward institutional volume surge (>= 1.5x)
+    ud = float(item.get("ud_vol_ratio", 1.0))
+    ud_pts = 10.0 if ud >= 1.50 else (7.0 if ud >= 1.25 else (4.0 if ud >= 1.05 else 0.0))
+    vol = float(item.get("vol_ratio", 1.0))
+    dist_piv = float(item.get("dist_from_pivot_pct", 0.0))
+    is_quiet_coil = stype in {"Darvas / 52W", "Breakout Ready"} and dist_piv < 0.0
+    if stype == "EMA Pullback" or is_quiet_coil:
+        act_vol_pts = 10.0 if vol <= 0.85 else (7.0 if vol <= 1.05 else 3.0)
+    else:
+        act_vol_pts = 10.0 if (vol >= 1.50 or item.get("volume_confirmed")) else (7.0 if vol >= 1.20 else 3.0)
+    vol_pts = ud_pts + act_vol_pts
+
+    # 4. 52W High Proximity & Base Quality (0-15)
+    off52 = float(item.get("pct_off_52w", -20.0))
+    hi_pts = 8.0 if off52 >= -5.0 else (6.0 if off52 >= -12.0 else (3.0 if off52 >= -20.0 else 0.0))
+    bw = int(item.get("base_weeks", 2))
+    base_pts = 7.0 if bw >= 6 else (5.0 if bw >= 4 else (3.0 if bw >= 2 else 1.0))
+    struct_pts = hi_pts + base_pts
+
+    # 5. Leading Sector Tailwind (0-10)
+    sec_tag = str(item.get("sector_tag", "")).upper()
+    ind_str = str(item.get("industry", "")).upper()
+    in_lead = any(
+        sec.replace("NIFTY ", "").upper() in sec_tag or sec.replace("NIFTY ", "").upper() in ind_str
+        for sec in (leading_sectors or [])
+    )
+    sec_pts = 10.0 if in_lead else 3.0
+
+    total = int(round(min(100.0, rs_pts + trend_pts + vol_pts + struct_pts + sec_pts)))
+    is_micro = str(item.get("book", "CORE")).upper() == "MICROCAP"
+    is_aplus = total >= (78 if is_micro else 82) and rs_rank >= (85.0 if is_micro else 88.0) and bool(item.get("stage2"))
+    grade = "A+" if is_aplus else ("A" if total >= 68 else "B")
+    return total, grade
+
+
+def fetch_actionable_fundamentals(symbols: list[str], max_workers: int = 8) -> dict[str, dict[str, float | None]]:
+    """Fetch quarterly EPS/Rev growth & ROE via yfinance ONLY for actionable setups (fast, graceful fallback)."""
+    out: dict[str, dict[str, float | None]] = {}
+    if not symbols:
+        return out
+
+    def _one(sym: str) -> tuple[str, dict[str, float | None]]:
+        try:
+            info = yf.Ticker(f"{sym}.NS").info or {}
+            eqg = info.get("earningsQuarterlyGrowth")
+            rvg = info.get("revenueGrowth")
+            roe = info.get("returnOnEquity")
+            inst = info.get("heldPercentInstitutions")
+            return sym, {
+                "eps_growth_yoy": round(float(eqg) * 100.0, 1) if isinstance(eqg, (int, float)) and not math.isnan(eqg) else None,
+                "rev_growth_yoy": round(float(rvg) * 100.0, 1) if isinstance(rvg, (int, float)) and not math.isnan(rvg) else None,
+                "roe_pct": round(float(roe) * 100.0, 1) if isinstance(roe, (int, float)) and not math.isnan(roe) else None,
+                "inst_pct": round(float(inst) * 100.0, 1) if isinstance(inst, (int, float)) and not math.isnan(inst) else None,
+            }
+        except Exception:
+            return sym, {"eps_growth_yoy": None, "rev_growth_yoy": None, "roe_pct": None, "inst_pct": None}
+
+    with ThreadPoolExecutor(max_workers=max_workers) as pool:
+        futs = [pool.submit(_one, s) for s in symbols]
+        for fut in as_completed(futs):
+            sym, data = fut.result()
+            out[sym] = data
+    return out
+
+
+def evaluate_four_traders(
+    item: dict[str, Any],
+    leading_sectors: list[str],
+    regime: str = "GREEN",
+) -> list[dict[str, Any]]:
+    """
+    Evaluate an actionable NSE stock against 4 world-known momentum traders (Indian market adapted).
+    Returns matched traders sorted by grade (A+ -> A -> B) with exact matched criteria.
+    """
+    if item.get("setup_type") == "Extended":
+        return []
+
+    matches: list[dict[str, Any]] = []
+    is_micro = str(item.get("book", "CORE")).upper() == "MICROCAP"
+    rs = float(item.get("rs_rank", 0.0))
+    off52 = float(item.get("pct_off_52w", -100.0))
+    above52l = float(item.get("pct_above_52w_low", 0.0))
+    vcp = float(item.get("vcp_ratio", 1.0))
+    vcp_c = bool(item.get("vcp_contracting", False))
+    vol = float(item.get("vol_ratio", 0.0))
+    ud = float(item.get("ud_vol_ratio", 1.0))
+    bw = int(item.get("base_weeks", 1))
+    stage2 = bool(item.get("stage2", False))
+    ema_ok = bool(item.get("ema10", 0) > item.get("ema20", 0) > item.get("ema50", 0))
+    dist_piv = float(item.get("dist_from_pivot_pct", 0.0))
+    dist10 = float(item.get("dist_from_ema10_pct", 0.0))
+    dist20 = float(item.get("dist_from_ema20_pct", 0.0))
+    adr20 = float(item.get("adr_20_pct", 0.0))
+    box_h = float(item.get("darvas_box_height_pct", 99.0))
+    ret20 = float(item.get("ret_20d", 0.0))
+    ret63 = float(item.get("ret_63d", 0.0))
+    ret6m = float(item.get("ret_6m", ret63))
+    risk_pct = float(item.get("risk_pct", 10.0))
+    stype = str(item.get("setup_type", ""))
+    is_pp = bool(item.get("volume_confirmed", False))
+    turn_cr = float(item.get("turnover_cr", 0.0))
+
+    eps_g = item.get("eps_growth_yoy")
+    rev_g = item.get("rev_growth_yoy")
+    roe = item.get("roe_pct")
+    fund_strong = (
+        (isinstance(eps_g, (int, float)) and eps_g >= 20.0)
+        or (isinstance(rev_g, (int, float)) and rev_g >= 20.0)
+        or (isinstance(roe, (int, float)) and roe >= 15.0)
+    )
+
+    sec_tag = str(item.get("sector_tag", "")).upper()
+    ind_str = str(item.get("industry", "")).upper()
+    in_lead_sector = any(
+        sec.replace("NIFTY ", "").upper() in sec_tag or sec.replace("NIFTY ", "").upper() in ind_str
+        for sec in (leading_sectors or [])
+    )
+
+    # U3: Minimum velocity floor (ADR20 >= 2.5%) for A+/A so sluggish stocks don't crowd slots
+    adr_floor_ok = adr20 >= 2.5
+
+    # ── 1. Mark Minervini (SEPA / VCP — U3 Calibrated) ──────────────────
+    tt_score = int(item.get("minervini_tt_score", 0))
+    tight_vcp = vcp <= 0.85 or (vcp <= 0.95 and vcp_c)
+    min_grade = None
+    if (
+        tt_score >= 7
+        and stage2
+        and tight_vcp
+        and rs >= (80.0 if is_micro else 82.0)
+        and off52 >= -18.0
+        and dist20 <= 8.0
+        and adr_floor_ok
+    ):
+        min_grade = "A+"
+    elif tt_score >= 6 and stage2 and (vcp <= 0.95 or vcp_c) and rs >= 75.0 and off52 >= -22.0:
+        min_grade = "A"
+    elif tt_score >= 6 and stage2 and vcp <= 1.00 and rs >= 70.0:
+        min_grade = "B"
+
+    if min_grade:
+        reasons = [f"Trend {tt_score}/8", f"VCP {vcp:.2f}" + (" (Contracting)" if vcp_c else ""), f"RS {rs:.0f}", f"ADR {adr20:.1f}%"]
+        if isinstance(eps_g, (int, float)):
+            reasons.append(f"Qtr EPS {eps_g:+.0f}%")
+        matches.append({
+            "key": "minervini",
+            "name": "Mark Minervini",
+            "system": "SEPA / VCP",
+            "grade": min_grade,
+            "reasons": reasons,
+        })
+
+    # ── 2. William O'Neil (CAN SLIM — U3 ADR Floor) ─────────────────────
+    min_turn = 5.0 if is_micro else 10.0
+    oneil_grade = None
+    if (
+        stage2
+        and turn_cr >= min_turn
+        and rs >= (82.0 if is_micro else 85.0)
+        and (in_lead_sector or rs >= 90.0 or not leading_sectors)
+        and off52 >= -10.0
+        and bw >= 5
+        and ud >= 1.30
+        and (vol >= 1.35 or is_pp or ud >= 1.50 or fund_strong)
+        and adr_floor_ok
+        and regime != "RED"
+    ):
+        oneil_grade = "A+"
+    elif stage2 and turn_cr >= 5.0 and rs >= 80.0 and off52 >= -15.0 and bw >= 4 and ud >= 1.15 and adr_floor_ok:
+        oneil_grade = "A"
+    elif stage2 and rs >= 75.0 and off52 >= -20.0 and ud >= 1.05:
+        oneil_grade = "B"
+
+    if oneil_grade:
+        reasons = [f"RS {rs:.0f}", f"U/D {ud:.2f}x", f"{bw}w Base", f"ADR {adr20:.1f}%"]
+        if in_lead_sector:
+            reasons.append("Lead Sector")
+        if isinstance(eps_g, (int, float)):
+            reasons.append(f"EPS {eps_g:+.0f}%")
+        elif isinstance(rev_g, (int, float)):
+            reasons.append(f"Rev {rev_g:+.0f}%")
+        matches.append({
+            "key": "oneil",
+            "name": "William O'Neil",
+            "system": "CAN SLIM",
+            "grade": oneil_grade,
+            "reasons": reasons,
+        })
+
+    # ── 3. Nicolas Darvas (Box Theory — U3 ADR Floor) ───────────────────
+    box_cap_ap = 22.0 if is_micro else 16.0
+    box_cap_a = 26.0 if is_micro else 20.0
+    box_cap_b = 30.0 if is_micro else 24.0
+    darvas_grade = None
+    if (
+        off52 >= -6.0
+        and box_h <= box_cap_ap
+        and bw >= 3
+        and above52l >= 50.0
+        and rs >= (82.0 if is_micro else 85.0)
+        and -2.5 <= dist_piv <= 2.5
+        and (vol >= 1.40 or ud >= 1.25)
+        and adr_floor_ok
+    ):
+        darvas_grade = "A+"
+    elif (
+        off52 >= -10.0
+        and box_h <= box_cap_a
+        and bw >= 2
+        and above52l >= 35.0
+        and rs >= 78.0
+        and -3.5 <= dist_piv <= 2.5
+        and adr_floor_ok
+    ):
+        darvas_grade = "A"
+    elif off52 >= -15.0 and box_h <= box_cap_b and above52l >= 25.0 and rs >= 70.0:
+        darvas_grade = "B"
+
+    if darvas_grade:
+        reasons = [
+            f"Box {box_h:.1f}%",
+            f"+{above52l:.0f}% off 52W L",
+            f"{off52:+.1f}% 52W H",
+            f"ADR {adr20:.1f}%",
+        ]
+        matches.append({
+            "key": "darvas",
+            "name": "Nicolas Darvas",
+            "system": "Box Theory",
+            "grade": darvas_grade,
+            "reasons": reasons,
+        })
+
+    # ── 4. Kristjan Kullamägi (Qullamaggie) ─────────────────────────────
+    qulla_grade = None
+    if (
+        ema_ok
+        and rs >= (88.0 if is_micro else 90.0)
+        and (ret63 >= 30.0 or ret6m >= 50.0)
+        and adr20 >= 3.5
+        and (vcp <= 0.85 or vcp_c or stype == "EMA Pullback")
+        and abs(dist10) <= 5.0
+    ):
+        qulla_grade = "A+"
+    elif (
+        ema_ok
+        and rs >= 85.0
+        and (ret63 >= 20.0 or ret6m >= 35.0 or ret20 >= 15.0)
+        and adr20 >= 3.0
+        and abs(dist20) <= 6.0
+    ):
+        qulla_grade = "A"
+    elif (
+        ema_ok
+        and rs >= 80.0
+        and (ret63 >= 15.0 or ret6m >= 25.0 or ret20 >= 12.0)
+        and adr20 >= 2.5
+    ):
+        qulla_grade = "B"
+
+    if qulla_grade:
+        reasons = [
+            f"RS {rs:.0f}",
+            f"ADR {adr20:.1f}%",
+            f"3M {ret63:+.0f}% / 6M {ret6m:+.0f}%",
+            f"10EMA {dist10:+.1f}%",
+        ]
+        matches.append({
+            "key": "qullamaggie",
+            "name": "Qullamaggie",
+            "system": "Momentum Flag",
+            "grade": qulla_grade,
+            "reasons": reasons,
+        })
+
+    grade_rank = {"A+": 3, "A": 2, "B": 1}
+    matches.sort(key=lambda m: grade_rank.get(m["grade"], 0), reverse=True)
+    return matches
+
+
+def build_fundamental_note(fdata: dict[str, float | None]) -> tuple[str, str]:
+    """U4: Non-blocking fundamental hygiene note (never skips stocks; adds CAUTION / PASS / CHECK note)."""
+    eps_g = fdata.get("eps_growth_yoy")
+    rev_g = fdata.get("rev_growth_yoy")
+    roe = fdata.get("roe_pct")
+
+    cautions: list[str] = []
+    positives: list[str] = []
+    if isinstance(eps_g, (int, float)):
+        if eps_g < 0.0:
+            cautions.append(f"Qtr EPS {eps_g:+.0f}%")
+        elif eps_g >= 15.0:
+            positives.append(f"Qtr EPS {eps_g:+.0f}%")
+    if isinstance(rev_g, (int, float)):
+        if rev_g < 0.0:
+            cautions.append(f"Sales {rev_g:+.0f}%")
+        elif rev_g >= 15.0:
+            positives.append(f"Sales {rev_g:+.0f}%")
+    if isinstance(roe, (int, float)):
+        if roe < 10.0:
+            cautions.append(f"ROE {roe:.0f}%")
+        elif roe >= 15.0:
+            positives.append(f"ROE {roe:.0f}%")
+
+    if cautions:
+        return "CAUTION", f"Note: {', '.join(cautions)} — check Screener & pledge"
+    if positives:
+        return "PASS", f"Fundamentals OK: {', '.join(positives)}"
+    return "CHECK", "Verify Qtr EPS/Sales & promoter pledge on Screener"
+
+
+def analyze_stock(
+    symbol: str,
+    company: str,
+    industry: str,
+    cap_tier: str,
+    df: pd.DataFrame,
+    bench_series: pd.Series | None,
+    bench_ret20: float,
+    bench_ret63: float,
+    price_band: str = "N/A",
+) -> dict[str, Any] | None:
+    if len(df) < 70:
+        return None
+
+    close = df["Close"]
+    high = df["High"]
+    low = df["Low"]
+    open_ = df["Open"]
+    volume = df["Volume"]
+
+    last_close = float(close.iloc[-1])
+    last_open = float(open_.iloc[-1])
+    last_low = float(low.iloc[-1])
+    if last_close < MIN_PRICE or math.isnan(last_close):
+        return None
+
+    avg_vol_20 = float(volume.iloc[-20:].mean())
+    turnover_cr = float((close.iloc[-20:] * volume.iloc[-20:]).mean() / 1e7)
+    if turnover_cr < MIN_TURNOVER_CR or avg_vol_20 <= 0:
+        return None
+
+    ema10 = float(close.ewm(span=10, adjust=False).mean().iloc[-1])
+    ema20 = float(close.ewm(span=20, adjust=False).mean().iloc[-1])
+    ema50_s = close.ewm(span=50, adjust=False).mean()
+    ema50 = float(ema50_s.iloc[-1])
+    ema200 = float(close.ewm(span=200, adjust=False).mean().iloc[-1])
+    ema50_rising = bool(len(ema50_s) >= 11 and float(ema50_s.iloc[-1]) > float(ema50_s.iloc[-11]))
+    stage2 = bool(last_close > ema200 and ema50 > ema200 and ema50_rising)
+
+    # 20-day Institutional Up/Down Volume Ratio
+    win20 = df.iloc[-20:]
+    up_vol_20 = float(win20.loc[win20["Close"] >= win20["Open"], "Volume"].sum())
+    dn_vol_20 = float(win20.loc[win20["Close"] < win20["Open"], "Volume"].sum())
+    ud_vol_ratio = round(up_vol_20 / dn_vol_20, 2) if dn_vol_20 > 0 else 2.0
+
+    if not (ema20 > ema50 and last_close >= ema20 * 0.985):
+        return None
+
+    # 20D, 2M (42D), 63D, 6M (126D), 1Y (252D) Returns & Relative Strength vs Nifty 500
+    ret20 = float((last_close / float(close.iloc[-21]) - 1.0) * 100.0)
+    ret42 = float((last_close / float(close.iloc[-43]) - 1.0) * 100.0) if len(close) >= 43 else ret20
+    ret63 = float((last_close / float(close.iloc[-64]) - 1.0) * 100.0)
+    ret126 = float((last_close / float(close.iloc[-127]) - 1.0) * 100.0) if len(close) >= 127 else ret63
+    ret252 = float((last_close / float(close.iloc[-252]) - 1.0) * 100.0) if len(close) >= 252 else ret126
+    rs_raw = 0.4 * (ret20 - bench_ret20) + 0.6 * (ret63 - bench_ret63)
+
+    # RS New High (20-session RS line breakout vs benchmark)
+    rs_new_high = False
+    if bench_series is not None:
+        aligned_bench = bench_series.reindex(df.index).ffill()
+        rs_line = (close / aligned_bench).dropna()
+        if len(rs_line) >= 22:
+            rs_new_high = bool(float(rs_line.iloc[-1]) > float(rs_line.iloc[-21:-1].max()))
+
+    # 52-Week High / Low & Minervini SMA Trend Template (50 / 150 / 200 SMA)
+    high_52w = float(high.iloc[-min(len(high), 252) :].max())
+    low_52w = float(low.iloc[-min(len(low), 252) :].min())
+    pct_off_52w = round(((last_close - high_52w) / high_52w) * 100.0, 2) if high_52w > 0 else 0.0
+    pct_above_52w_low = round(((last_close - low_52w) / low_52w) * 100.0, 2) if low_52w > 0 else 0.0
+
+    sma50 = float(close.rolling(50).mean().iloc[-1])
+    sma150 = float(close.rolling(150).mean().iloc[-1]) if len(close) >= 150 else ema50
+    sma200_s = close.rolling(200).mean()
+    sma200 = float(sma200_s.iloc[-1]) if len(close) >= 200 and not math.isnan(sma200_s.iloc[-1]) else ema200
+    sma200_rising = bool(
+        len(sma200_s.dropna()) >= 22 and float(sma200_s.iloc[-1]) > float(sma200_s.iloc[-21])
+    )
+    adr_20_pct = round(float(((high.iloc[-20:] / low.iloc[-20:]) - 1.0).mean() * 100.0), 2)
+
+    # Multi-stage VCP range contraction (10D < 20D < 40D range)
+    rng_10 = (float(high.iloc[-10:].max()) - float(low.iloc[-10:].min())) / last_close
+    rng_20 = (float(high.iloc[-20:].max()) - float(low.iloc[-20:].min())) / last_close
+    rng_40 = (float(high.iloc[-min(len(high), 40):].max()) - float(low.iloc[-min(len(low), 40):].min())) / last_close
+    vcp_contracting = bool(rng_10 <= rng_20 * 0.85 and rng_20 <= rng_40 * 0.90)
+
+    # Darvas Box (prior 20 sessions horizontal range)
+    darvas_box_high = round(float(high.iloc[-21:-1].max()), 2)
+    darvas_box_low = round(float(low.iloc[-21:-1].min()), 2)
+    darvas_box_height_pct = (
+        round(((darvas_box_high - darvas_box_low) / darvas_box_high) * 100.0, 2)
+        if darvas_box_high > 0 else 99.0
+    )
+
+    # Minervini 8-point Trend Template score (7 price/MA checks + RS check added in classify_and_enrich)
+    minervini_tt_base = int(sum([
+        last_close > sma150 and last_close > sma200,
+        sma150 > sma200,
+        sma200_rising,
+        sma50 > sma150 and sma50 > sma200,
+        last_close > sma50,
+        pct_above_52w_low >= 30.0,
+        pct_off_52w >= -25.0,
+    ]))
+
+    # Volatility & VCP Contraction
+    atr14 = float(compute_atr(df, 14).iloc[-1])
+    atr10 = float(compute_atr(df, 10).iloc[-1])
+    atr30 = float(compute_atr(df, 30).iloc[-1])
+    if math.isnan(atr14) or atr14 <= 0:
+        return None
+    vcp_ratio = round(atr10 / atr30, 2) if atr30 and atr30 > 0 else 1.0
+
+    # Volume & Pocket Pivot (up-day volume > max down-day volume of prior 10 sessions)
+    last_vol = float(volume.iloc[-1])
+    vol_ratio = round(last_vol / avg_vol_20, 2)
+    green_candle = last_close >= last_open
+
+    prior_10 = df.iloc[-11:-1]
+    down_vols = prior_10.loc[prior_10["Close"] < prior_10["Open"], "Volume"]
+    max_down_vol_10 = float(down_vols.max()) if not down_vols.empty else 0.0
+    is_pocket_pivot = bool(
+        green_candle
+        and max_down_vol_10 > 0
+        and last_vol > max_down_vol_10
+        and (last_low <= ema10 * 1.015 or last_low <= ema20 * 1.015)
+    )
+
+    # Consolidation Pivot (20D/50D), Base Duration & Dual Trail Floors
+    pivot_20 = float(high.iloc[-21:-1].max())
+    pivot_50 = float(high.iloc[-51:-1].max())
+    pivot = pivot_20 if (pivot_50 - pivot_20) / pivot_20 > 0.06 else pivot_50
+    base_low_10 = float(low.iloc[-10:].min())
+    low_5d = float(low.iloc[-5:].min())
+    dc20_low = round(float(low.iloc[-20:].min()), 2)
+    st_10_3, _st_dir = compute_supertrend_sma(df, period=10, mult=3.0)
+    st_10_4, _st_dir4 = compute_supertrend_sma(df, period=10, mult=4.0)
+
+    # Estimate base duration in weeks (consecutive prior sessions trading below pivot * 1.015 & within 25% of pivot)
+    prior_closes = close.iloc[:-1].to_numpy(dtype=float)
+    base_days = 0
+    for c_val in reversed(prior_closes[-120:]):
+        if pivot * 0.75 <= c_val <= pivot * 1.015:
+            base_days += 1
+        else:
+            break
+    base_weeks = max(1, round(base_days / 5.0))
+
+    dist_from_pivot_pct = ((last_close - pivot) / pivot) * 100.0
+    dist_from_ema10_pct = ((last_close - ema10) / ema10) * 100.0
+    dist_from_ema20_pct = ((last_close - ema20) / ema20) * 100.0
+
+    return {
+        "symbol": symbol,
+        "company": company,
+        "industry": industry,
+        "sector_tag": industry_to_primary_sector(industry),
+        "cap_tier": cap_tier,
+        "price_band": price_band,
+        "close": round(last_close, 2),
+        "ema10": round(ema10, 2),
+        "ema20": round(ema20, 2),
+        "ema50": round(ema50, 2),
+        "ema200": round(ema200, 2),
+        "stage2": stage2,
+        "ud_vol_ratio": ud_vol_ratio,
+        "atr14": round(atr14, 2),
+        "vcp_ratio": vcp_ratio,
+        "turnover_cr": round(turnover_cr, 2),
+        "vol_ratio": vol_ratio,
+        "green_candle": green_candle,
+        "is_pocket_pivot": is_pocket_pivot,
+        "high_52w": round(high_52w, 2),
+        "low_52w": round(low_52w, 2),
+        "pct_off_52w": pct_off_52w,
+        "pct_above_52w_low": pct_above_52w_low,
+        "adr_20_pct": adr_20_pct,
+        "vcp_contracting": vcp_contracting,
+        "darvas_box_high": darvas_box_high,
+        "darvas_box_low": darvas_box_low,
+        "darvas_box_height_pct": darvas_box_height_pct,
+        "minervini_tt_base": minervini_tt_base,
+        "rs_new_high": rs_new_high,
+        "ret_20d": round(ret20, 2),
+        "ret_2m": round(ret42, 2),
+        "ret_63d": round(ret63, 2),
+        "ret_6m": round(ret126, 2),
+        "ret_1y": round(ret252, 2),
+        "rs_raw": rs_raw,
+        "pivot": round(pivot, 2),
+        "base_low_10": round(base_low_10, 2),
+        "low_5d": round(low_5d, 2),
+        "st_10_3": st_10_3,
+        "st_10_4": st_10_4,
+        "dc20_low": dc20_low,
+        "base_weeks": base_weeks,
+        "dist_from_pivot_pct": round(dist_from_pivot_pct, 2),
+        "dist_from_ema10_pct": round(dist_from_ema10_pct, 2),
+        "dist_from_ema20_pct": round(dist_from_ema20_pct, 2),
+        "ema_stacked": bool(last_close > ema10 > ema20 > ema50),
+    }
+
+
+def classify_and_enrich(
+    records: list[dict[str, Any]],
+    tradepulse_url: str,
+    size_multiplier: float,
+    leading_sectors: list[str] | None = None,
+    regime: str = "GREEN",
+    fetch_fundamentals: bool = True,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
+    if not records:
+        return [], [], [], []
+
+    core_recs = [r for r in records if r.get("cap_tier") != "NIFTY MICROCAP 250"]
+    micro_recs = [r for r in records if r.get("cap_tier") == "NIFTY MICROCAP 250"]
+    core_rs = np.array([r["rs_raw"] for r in core_recs]) if core_recs else np.array([0.0])
+    micro_rs = np.array([r["rs_raw"] for r in micro_recs]) if micro_recs else np.array([0.0])
+    breakout_ready: list[dict[str, Any]] = []
+    ema_pullback: list[dict[str, Any]] = []
+    pocket_pivots: list[dict[str, Any]] = []
+    extended: list[dict[str, Any]] = []
+
+    for r in records:
+        is_micro = r.get("cap_tier") == "NIFTY MICROCAP 250"
+        book = "MICROCAP" if is_micro else "CORE"
+        rs_pool = micro_rs if is_micro else core_rs
+        rs_rank = round(float((rs_pool <= r["rs_raw"]).mean() * 100.0), 1)
+        r["rs_rank"] = rs_rank
+
+        close = r["close"]
+        atr14 = r["atr14"]
+        pivot = r["pivot"]
+        ema10 = r["ema10"]
+        ema20 = r["ema20"]
+
+        setup_type: str | None = None
+        strategies: list[str] = []
+        buy_low = buy_high = initial_stop = 0.0
+        trigger_note = ""
+
+        is_ext = r["dist_from_ema20_pct"] > 8.0 and rs_rank >= PULLBACK_RS_MIN and r["ema_stacked"]
+        is_bo = (
+            not is_ext
+            and rs_rank >= BREAKOUT_RS_MIN
+            and r["ema10"] > r["ema20"] > r["ema50"]
+            and -3.5 <= r["dist_from_pivot_pct"] <= 2.5
+        )
+        is_pb = (
+            not is_ext
+            and rs_rank >= PULLBACK_RS_MIN
+            and r["ema10"] > r["ema20"] > r["ema50"]
+            and (abs(r["dist_from_ema10_pct"]) <= 2.0 or abs(r["dist_from_ema20_pct"]) <= 2.0)
+            and (r["vol_ratio"] <= 0.95 or r["green_candle"])
+        )
+        is_pp = (
+            not is_ext
+            and rs_rank >= BREAKOUT_RS_MIN
+            and r["ema10"] > r["ema20"] > r["ema50"]
+            and r["is_pocket_pivot"]
+            and close <= pivot * 1.025
+        )
+        is_darvas = is_bo and r["pct_off_52w"] >= -10.0 and r["vcp_ratio"] <= 0.85
+
+        if is_ext:
+            setup_type = "Extended"
+            strategies = ["Extended"]
+            trigger_note = f"Extended +{r['dist_from_ema20_pct']}% above 20-EMA; wait for pullback"
+        elif is_bo:
+            setup_type = "Darvas / 52W" if is_darvas and r["pct_off_52w"] >= -5.0 else "Breakout Ready"
+            strategies.append("Breakout Ready")
+            if is_darvas:
+                strategies.append("Darvas / 52W")
+            if is_pp:
+                strategies.append("Pocket Pivot")
+            buy_low = round(pivot, 2)
+            buy_high = round(pivot * 1.025, 2)
+            initial_stop = round(max(r["base_low_10"], pivot - 1.5 * atr14), 2)
+            rs_tag = " • RS New High" if r["rs_new_high"] else ""
+            if r["dist_from_pivot_pct"] >= 0 and r["vol_ratio"] >= 1.5:
+                trigger_note = f"Breaking out above ₹{pivot} on {r['vol_ratio']}x vol{rs_tag}"
+            elif r["vcp_ratio"] <= 0.85:
+                trigger_note = f"Tight VCP ({r['vcp_ratio']}); watch close > ₹{pivot}{rs_tag}"
+            else:
+                trigger_note = f"Near ₹{pivot} pivot ({r['pct_off_52w']}% off 52W H){rs_tag}"
+        elif is_pp:
+            setup_type = "Pocket Pivot"
+            strategies.append("Pocket Pivot")
+            if is_pb:
+                strategies.append("EMA Pullback")
+            buy_low = round(min(ema10, close) * 0.995, 2)
+            buy_high = round(min(pivot * 1.025, close * 1.02), 2)
+            initial_stop = round(min(r["low_5d"], ema20 - 0.75 * atr14), 2)
+            rs_tag = " • RS New High" if r["rs_new_high"] else ""
+            trigger_note = f"Pocket Pivot inside base ({r['vol_ratio']}x vol); main pivot ₹{pivot}{rs_tag}"
+        elif is_pb:
+            setup_type = "EMA Pullback"
+            strategies.append("EMA Pullback")
+            anchor = ema10 if abs(r["dist_from_ema10_pct"]) <= abs(r["dist_from_ema20_pct"]) else ema20
+            anchor_label = "10-EMA" if anchor == ema10 else "20-EMA"
+            buy_low = round(min(anchor, close) * 0.995, 2)
+            buy_high = round(max(anchor, close) * 1.015, 2)
+            initial_stop = round(min(r["low_5d"], ema20 - 0.75 * atr14), 2)
+            rs_tag = " • RS New High" if r["rs_new_high"] else ""
+            trigger_note = f"Low-risk pullback to rising {anchor_label} (vol {r['vol_ratio']}x){rs_tag}"
+
+        if not setup_type:
+            continue
+
+        if setup_type != "Extended" and (rs_rank >= 85.0 or r["rs_new_high"]):
+            if "RS Leader" not in strategies:
+                strategies.append("RS Leader")
+
+        item: dict[str, Any] = {
+            "symbol": r["symbol"],
+            "company": r["company"],
+            "industry": r["industry"],
+            "sector_tag": r["sector_tag"],
+            "cap_tier": r["cap_tier"],
+            "price_band": r.get("price_band", "N/A"),
+            "setup_type": setup_type,
+            "strategies": strategies,
+            "close": close,
+            "rs_rank": rs_rank,
+            "rs_new_high": r["rs_new_high"],
+            "high_52w": r["high_52w"],
+            "low_52w": r["low_52w"],
+            "pct_off_52w": r["pct_off_52w"],
+            "pct_above_52w_low": r["pct_above_52w_low"],
+            "adr_20_pct": r["adr_20_pct"],
+            "vcp_contracting": r["vcp_contracting"],
+            "darvas_box_high": r["darvas_box_high"],
+            "darvas_box_low": r["darvas_box_low"],
+            "darvas_box_height_pct": r["darvas_box_height_pct"],
+            "minervini_tt_score": r["minervini_tt_base"] + (1 if rs_rank >= 75.0 else 0),
+            "ret_20d": r["ret_20d"],
+            "ret_2m": r["ret_2m"],
+            "ret_63d": r["ret_63d"],
+            "ret_6m": r["ret_6m"],
+            "ret_1y": r["ret_1y"],
+            "book": book,
+            "st_10_3": r["st_10_3"],
+            "st_10_4": r["st_10_4"],
+            "dc20_low": r["dc20_low"],
+            "trail_rule": "SuperTrend(10, 4.0) Close" if is_micro else "Dual Trail (ST 10/3 + 20D Low)",
+            "base_weeks": r["base_weeks"],
+            "dist_from_pivot_pct": r["dist_from_pivot_pct"],
+            "dist_from_ema20_pct": r["dist_from_ema20_pct"],
+            "turnover_cr": r["turnover_cr"],
+            "vol_ratio": r["vol_ratio"],
+            "vcp_ratio": r["vcp_ratio"],
+            "ema10": ema10,
+            "ema20": ema20,
+            "ema50": r["ema50"],
+            "ema200": r["ema200"],
+            "stage2": r["stage2"],
+            "ud_vol_ratio": r["ud_vol_ratio"],
+            "trigger_note": trigger_note,
+            "tradingview_url": f"https://www.tradingview.com/chart/?symbol=NSE:{r['symbol']}",
+            "screener_url": f"https://www.screener.in/company/{r['symbol']}/consolidated/",
+        }
+
+        if setup_type != "Extended":
+            entry_ref = buy_low if setup_type in {"Breakout Ready", "Darvas / 52W"} else close
+            if is_micro:
+                raw_initial_stop = round(min(r["base_low_10"], close - 2.0 * atr14), 2)
+                nat_risk_pct = round(((entry_ref - raw_initial_stop) / entry_ref) * 100.0, 2)
+                if nat_risk_pct <= 0.5 or nat_risk_pct > 15.0:
+                    continue
+                # Microcap Alpha #2 rule: Adaptive 8.0% - 12.0% stop band
+                risk_pct = round(min(12.0, max(8.0, nat_risk_pct)), 2)
+            else:
+                raw_initial_stop = initial_stop
+                nat_risk_pct = round(((entry_ref - raw_initial_stop) / entry_ref) * 100.0, 2)
+                if nat_risk_pct <= 0.5 or nat_risk_pct > MAX_RISK_PCT:
+                    continue
+                # U1: ADR-aware Core stop band: max(4.0%, 1.5 * ADR20, natural risk) capped at 8.0%
+                adr_floor_sl = round(1.5 * float(r.get("adr_20_pct", 2.5)), 2)
+                risk_pct = round(min(8.0, max(4.0, adr_floor_sl, nat_risk_pct)), 2)
+            initial_stop = round(entry_ref * (1.0 - risk_pct / 100.0), 2)
+            risk_per_share = max(entry_ref - initial_stop, 0.01)
+            be_trigger_2r = round(entry_ref + 2.0 * risk_per_share, 2)
+
+            item.update(
+                {
+                    "buy_zone": [buy_low, buy_high],
+                    "entry_ref": round(entry_ref, 2),
+                    "initial_stop": initial_stop,
+                    "raw_initial_stop": raw_initial_stop,
+                    "stop_clamped": bool(abs(risk_pct - nat_risk_pct) >= 0.05),
+                    "risk_pct": risk_pct,
+                    "be_trigger_2r": be_trigger_2r,
+                    "target_2r": be_trigger_2r,
+                    "target_3r": round(entry_ref + 3.0 * risk_per_share, 2),
+                    "size_multiplier": size_multiplier,
+                    "volume_confirmed": bool(r["vol_ratio"] >= 1.5 or r["is_pocket_pivot"]),
+                    "tradepulse_url": (
+                        f"{tradepulse_url.rstrip('/')}/?"
+                        + urlencode(
+                            {
+                                "symbol": r["symbol"],
+                                "entry": round(entry_ref, 2),
+                                "stop": initial_stop,
+                                "sector": r["industry"],
+                                "setup": setup_type,
+                            }
+                        )
+                    ),
+                }
+            )
+
+            score, grade = compute_top_trader_score(item, leading_sectors or [])
+            item["setup_score"] = score
+            item["setup_grade"] = grade
+
+            if setup_type in {"Breakout Ready", "Darvas / 52W"}:
+                breakout_ready.append(item)
+            elif setup_type == "Pocket Pivot":
+                pocket_pivots.append(item)
+            else:
+                ema_pullback.append(item)
+        else:
+            item["setup_score"] = 45
+            item["setup_grade"] = "WAIT"
+            item["trader_matches"] = []
+            item["trader_names"] = []
+            item["primary_trader"] = None
+            item["primary_trader_grade"] = None
+            extended.append(item)
+
+    # Optional fast fundamentals fetch for actionable setups only (for O'Neil CAN SLIM / Minervini SEPA)
+    all_actionable = breakout_ready + pocket_pivots + ema_pullback
+    fund_map: dict[str, dict[str, float | None]] = {}
+    if fetch_fundamentals and all_actionable:
+        uniq_syms = list({it["symbol"] for it in all_actionable})
+        print(f"[INFO] Enriching {len(uniq_syms)} actionable setups with quarterly EPS/Rev/ROE...")
+        fund_map = fetch_actionable_fundamentals(uniq_syms)
+
+    for it in all_actionable:
+        fdata = fund_map.get(it["symbol"], {})
+        it["eps_growth_yoy"] = fdata.get("eps_growth_yoy")
+        it["rev_growth_yoy"] = fdata.get("rev_growth_yoy")
+        it["roe_pct"] = fdata.get("roe_pct")
+        it["inst_pct"] = fdata.get("inst_pct")
+        f_flag, f_note = build_fundamental_note(fdata)
+        it["fundamental_flag"] = f_flag
+        it["fundamental_note"] = f_note
+        t_matches = evaluate_four_traders(it, leading_sectors or [], regime=regime)
+        it["trader_matches"] = t_matches
+        it["trader_names"] = [m["name"] for m in t_matches]
+        it["primary_trader"] = t_matches[0]["name"] if t_matches else None
+        it["primary_trader_grade"] = t_matches[0]["grade"] if t_matches else None
+        it["vel_rank"] = round(float(it["rs_rank"]) * min(float(it.get("adr_20_pct", 2.5)), 7.0), 1)
+
+    # U3: Tiered slot priority — Qullamaggie A+ -> Minervini A+ -> O'Neil/Darvas A+ -> Overall A+ -> A -> B -> WAIT
+    def rank_key(x: dict[str, Any]) -> tuple[Any, ...]:
+        if x.get("setup_type") == "Extended" or x.get("setup_grade") == "WAIT":
+            return (0, 0, 0, 0, 0, 0, x.get("vel_rank", 0.0), x.get("setup_score", 0), x.get("rs_rank", 0.0))
+        tm = x.get("trader_matches", [])
+        has_q_ap = 1 if any(m["key"] == "qullamaggie" and m["grade"] == "A+" for m in tm) else 0
+        has_m_ap = 1 if any(m["key"] == "minervini" and m["grade"] == "A+" for m in tm) else 0
+        has_any_ap = 1 if any(m["grade"] == "A+" for m in tm) else 0
+        has_ov_ap = 1 if x.get("setup_grade") == "A+" else 0
+        has_a = 1 if (x.get("setup_grade") == "A" or any(m["grade"] == "A" for m in tm)) else 0
+        return (1, has_q_ap, has_m_ap, has_any_ap, has_ov_ap, has_a, x.get("vel_rank", 0.0), x["setup_score"], x["rs_rank"])
+    breakout_ready.sort(key=rank_key, reverse=True)
+    pocket_pivots.sort(key=rank_key, reverse=True)
+    ema_pullback.sort(key=rank_key, reverse=True)
+    extended.sort(key=lambda x: x["rs_rank"], reverse=True)
+
+    # No artificial cap: return every qualifying setup ranked by Top-Trader Score
+    return breakout_ready, ema_pullback, pocket_pivots, extended
+
+
+def send_telegram_summary(payload: dict[str, Any]) -> None:
+    token = os.getenv("TELEGRAM_BOT_TOKEN")
+    chat_id = os.getenv("TELEGRAM_CHAT_ID")
+    if not token or not chat_id:
+        return
+
+    regime = payload["market_regime"]["status"]
+    sectors = ", ".join(payload["leading_sectors"][:5]) or "All Sectors"
+    mr = payload.get("market_regime", {})
+    cb = mr.get("core_breadth_pct")
+    mb = mr.get("micro_breadth_pct")
+    br_line = (
+        f"Breadth >50EMA: Core {cb}% ({mr.get('core_breadth_mode', 'FULL')}) | Micro {mb}% ({mr.get('micro_breadth_mode', 'FULL')})"
+        if cb is not None else ""
+    )
+    lines = [
+        f"NSE Stock Scanner ({payload['scan_date_ist']})",
+        f"Regime: {regime} | Sectors: {sectors}",
+    ]
+    if br_line:
+        lines.append(br_line)
+    lines.append("")
+
+    if regime == "RED":
+        lines.append("Regime is RED — Watchlist only (no fresh breakouts).")
+
+    def fmt_row(s: dict[str, Any]) -> str:
+        rs_star = "★" if s.get("rs_new_high") else ""
+        t_tags = ", ".join(f"{m['name']} {m['grade']}" for m in s.get("trader_matches", [])[:2])
+        t_str = f" | {t_tags}" if t_tags else ""
+        if s.get("fundamental_flag") == "CAUTION":
+            t_str += " [⚠ Fund. Note]"
+        return (
+            f"• [{s.get('setup_grade', 'A')} {s.get('setup_score', 0)}] {s['symbol']} ({s.get('cap_tier', '').replace('NIFTY ', '')}) "
+            f"(RS {s['rs_rank']}{rs_star}, 6M {s.get('ret_6m', s['ret_63d']):+.0f}%) "
+            f"| Buy ₹{s['buy_zone'][0]}–{s['buy_zone'][1]} | SL ₹{s['initial_stop']} ({s['risk_pct']}%) | BE ₹{s['be_trigger_2r']}{t_str}"
+        )
+
+    actionable = [s for s in payload.get("setups", []) if s.get("setup_type") != "Extended"]
+    def _is_top_aplus(s: dict[str, Any]) -> bool:
+        return s.get("setup_grade") == "A+" or any(m.get("grade") == "A+" for m in s.get("trader_matches", []))
+
+    core_aplus = [s for s in actionable if _is_top_aplus(s) and s.get("book", "CORE") == "CORE"]
+    micro_aplus = [s for s in actionable if _is_top_aplus(s) and s.get("book") == "MICROCAP"]
+    if core_aplus:
+        shown_c = core_aplus[:10]
+        lines.append(f"Core Legend A+ ({len(shown_c)} of {len(core_aplus)} | 4-8% ADR SL):")
+        lines.extend(fmt_row(s) for s in shown_c)
+    if micro_aplus:
+        if core_aplus:
+            lines.append("")
+        shown_m = micro_aplus[:5]
+        lines.append(f"Microcap Alpha A+ ({len(shown_m)} of {len(micro_aplus)} | 8-12% SL, ST 10/4):")
+        lines.extend(fmt_row(s) for s in shown_m)
+    if not core_aplus and not micro_aplus:
+        lines.append(f"No Champion A+ setups today ({len(actionable)} Grade A/B setups on web).")
+
+    text = "\n".join(lines)
+    if len(text) > 3950:
+        text = text[:3920].rsplit("\n", 1)[0] + "\n... (truncated — view all on NSE Setup Finder)"
+
+    try:
+        requests.post(
+            f"https://api.telegram.org/bot{token}/sendMessage",
+            json={"chat_id": chat_id, "text": text},
+            timeout=15,
+        )
+    except Exception as exc:
+        print(f"[WARN] Telegram alert failed: {exc}")
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="NSE Midcap 150 & Smallcap 250 Setup Scanner Pro")
+    parser.add_argument("--tracker-dir", type=Path, default=None, help="Local path to nse-tracker repo")
+    parser.add_argument("--tracker-url", type=str, default=DEFAULT_TRACKER_URL, help="Live nse-tracker Pages URL")
+    parser.add_argument("--tradepulse-url", type=str, default=DEFAULT_TRADEPULSE_URL, help="Live TradePulse Pages URL")
+    parser.add_argument("--universe-cache", type=Path, default=Path("data/universe.csv"), help="Cached NSE universe CSV")
+    parser.add_argument("--output", type=Path, default=Path("setups.json"), help="Output JSON path")
+    parser.add_argument("--sectors", type=str, default="", help="Comma-separated sector override")
+    parser.add_argument("--all-sectors", action="store_true", help="Ignore sector filter and scan full 400-stock universe")
+    parser.add_argument("--refresh-universe", action="store_true", help="Force re-download of NSE constituent CSVs")
+    parser.add_argument("--skip-fundamentals", action="store_true", help="Skip yfinance EPS/Rev/ROE enrichment for actionable setups")
+    args = parser.parse_args()
+
+    now_ist = datetime.now(IST)
+    print(f"[INFO] Starting NSE Stock Scanner Pro at {now_ist.strftime('%Y-%m-%d %H:%M IST')}")
+
+    sector_override = [s for s in args.sectors.split(",") if s.strip()] if args.sectors else None
+    tracker_ctx = extract_tracker_context(args.tracker_dir, args.tracker_url, sector_override)
+    leading_sectors = tracker_ctx["leading_sectors"]
+
+    print(f"[INFO] Regime: {tracker_ctx['regime']} | Leading Sectors: {leading_sectors or 'ALL'} | All-Sectors Scan: {args.all_sectors}")
+
+    universe = load_universe(args.universe_cache, refresh=args.refresh_universe)
+    if leading_sectors and not args.all_sectors:
+        filtered = universe[universe["Industry"].apply(lambda ind: industry_matches_leading_sectors(ind, leading_sectors))]
+        if len(filtered) >= 15:
+            universe = filtered
+        else:
+            print(f"[WARN] Sector filter matched only {len(filtered)} stocks; scanning full universe.")
+
+    price_bands = fetch_nse_price_bands()
+    band_map: dict[str, str] = {}
+    excluded_low_band = 0
+    if price_bands:
+        keep_mask = []
+        for sym in universe["Symbol"].tolist():
+            ok, b_str = is_eligible_circuit_band(sym, price_bands)
+            band_map[sym] = b_str
+            keep_mask.append(ok)
+            if not ok:
+                excluded_low_band += 1
+        universe = universe[keep_mask].reset_index(drop=True)
+        print(f"[INFO] Excluded {excluded_low_band} stocks with <{int(MIN_CIRCUIT_BAND_PCT)}% circuit band / T2T series.")
+
+    print(f"[INFO] Scanning {len(universe)} stocks (Next 50 / Midcap 150 / Smallcap 250 / Microcap 250)...")
+    bench_series, bench_ret20, bench_ret63 = fetch_benchmark_series()
+
+    yf_tickers = [f"{sym}.NS" for sym in universe["Symbol"].tolist()]
+    ohlcv_map = download_ohlcv_batch(yf_tickers, period="18mo")
+
+    analyzed: list[dict[str, Any]] = []
+    core_total = core_above50 = micro_total = micro_above50 = 0
+    for row in universe.itertuples(index=False):
+        yf_sym = f"{row.Symbol}.NS"
+        df = ohlcv_map.get(yf_sym)
+        if df is None:
+            continue
+        if not price_bands and has_low_circuit_locks(df):
+            continue
+        if len(df) >= 55:
+            c_ser = df["Close"].dropna()
+            if len(c_ser) >= 55:
+                abv50 = float(c_ser.iloc[-1]) > float(c_ser.ewm(span=50, adjust=False).mean().iloc[-1])
+                if row.CapTier == "NIFTY MICROCAP 250":
+                    micro_total += 1
+                    micro_above50 += int(abv50)
+                else:
+                    core_total += 1
+                    core_above50 += int(abv50)
+        metrics = analyze_stock(
+            symbol=row.Symbol,
+            company=getattr(row, "_1", row.Symbol),
+            industry=row.Industry,
+            cap_tier=row.CapTier,
+            df=df,
+            bench_series=bench_series,
+            bench_ret20=bench_ret20,
+            bench_ret63=bench_ret63,
+            price_band=band_map.get(row.Symbol, "N/A"),
+        )
+        if metrics:
+            analyzed.append(metrics)
+
+    breakout_ready, ema_pullback, pocket_pivots, extended = classify_and_enrich(
+        analyzed,
+        tradepulse_url=args.tradepulse_url,
+        size_multiplier=tracker_ctx["size_multiplier"],
+        leading_sectors=leading_sectors,
+        regime=tracker_ctx["regime"],
+        fetch_fundamentals=not args.skip_fundamentals,
+    )
+
+    actionable = sorted(
+        breakout_ready + pocket_pivots + ema_pullback,
+        key=lambda x: (
+            1 if any(m["key"] == "qullamaggie" and m["grade"] == "A+" for m in x.get("trader_matches", [])) else 0,
+            1 if any(m["key"] == "minervini" and m["grade"] == "A+" for m in x.get("trader_matches", [])) else 0,
+            1 if any(m["grade"] == "A+" for m in x.get("trader_matches", [])) else 0,
+            1 if x.get("setup_grade") == "A+" else 0,
+            1 if (x.get("setup_grade") == "A" or any(m["grade"] == "A" for m in x.get("trader_matches", []))) else 0,
+            x.get("vel_rank", 0.0),
+            x["setup_score"],
+            x["rs_rank"],
+        ),
+        reverse=True,
+    )
+    unified_setups = actionable + extended
+
+    payload = {
+        "generated_at_ist": now_ist.isoformat(timespec="seconds"),
+        "scan_date_ist": now_ist.strftime("%Y-%m-%d"),
+        "market_regime": {
+            "status": tracker_ctx["regime"],
+            "score": tracker_ctx["regime_score"],
+            "size_multiplier": tracker_ctx["size_multiplier"],
+            "action_mode": (
+                "FULL_SIZE"
+                if tracker_ctx["regime"] == "GREEN"
+                else ("HALF_SIZE" if tracker_ctx["regime"] == "YELLOW" else "WATCHLIST_ONLY")
+            ),
+            "core_breadth_pct": round((core_above50 / core_total) * 100.0, 1) if core_total else 50.0,
+            "micro_breadth_pct": round((micro_above50 / micro_total) * 100.0, 1) if micro_total else 50.0,
+            "core_breadth_mode": (
+                "FULL" if (core_total and (core_above50 / core_total) >= 0.45)
+                else ("HALF" if (core_total and (core_above50 / core_total) >= 0.35) else "PAUSE")
+            ),
+            "micro_breadth_mode": (
+                "FULL" if (micro_total and (micro_above50 / micro_total) >= 0.45)
+                else ("HALF" if (micro_total and (micro_above50 / micro_total) >= 0.35) else "PAUSE")
+            ),
+        },
+        "leading_sectors": leading_sectors,
+        "summary": {
+            "universe_scanned": int(len(universe)),
+            "uptrend_qualified": len(analyzed),
+            "breakout_ready_count": len(breakout_ready),
+            "pocket_pivot_count": len(pocket_pivots),
+            "ema_pullback_count": len(ema_pullback),
+            "extended_count": len(extended),
+            "trader_counts": {
+                "minervini": sum(1 for s in actionable if any(m["key"] == "minervini" for m in s.get("trader_matches", []))),
+                "oneil": sum(1 for s in actionable if any(m["key"] == "oneil" for m in s.get("trader_matches", []))),
+                "darvas": sum(1 for s in actionable if any(m["key"] == "darvas" for m in s.get("trader_matches", []))),
+                "qullamaggie": sum(1 for s in actionable if any(m["key"] == "qullamaggie" for m in s.get("trader_matches", []))),
+            },
+        },
+        "setups": unified_setups,
+        "breakout_ready": breakout_ready,
+        "pocket_pivots": pocket_pivots,
+        "ema_pullback": ema_pullback,
+        "extended_watchlist": extended,
+    }
+
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    print(
+        f"[DONE] Saved {args.output}: "
+        f"{len(breakout_ready)} Breakout/Darvas, {len(pocket_pivots)} Pocket Pivot, "
+        f"{len(ema_pullback)} EMA Pullback, {len(extended)} Extended."
+    )
+
+    send_telegram_summary(payload)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
