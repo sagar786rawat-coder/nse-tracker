@@ -1,5 +1,5 @@
 {
-  "generated_at_ist": "2026-12-16T16:56:03+05:30",
+  "generated_at_ist": "2026-12-16T16:59:52+05:30",
   "scan_date_ist": "2026-12-16",
   "market_regime": {
     "status": "YELLOW",
@@ -3660,7 +3660,7 @@
       "rs_rank": 97.8,
       "rs_new_high": true,
       "high_52w": 11880.0,
-      "low_52w": 5428.52,
+      "low_52w": 5428.51,
       "pct_off_52w": -1.61,
       "pct_above_52w_low": 115.33,
       "adr_20_pct": 3.08,
@@ -8396,7 +8396,7 @@
       "rs_rank": 97.8,
       "rs_new_high": true,
       "high_52w": 11880.0,
-      "low_52w": 5428.52,
+      "low_52w": 5428.51,
       "pct_off_52w": -1.61,
       "pct_above_52w_low": 115.33,
       "adr_20_pct": 3.08,
