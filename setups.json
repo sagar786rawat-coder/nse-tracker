@@ -1,5 +1,5 @@
 {
-  "generated_at_ist": "2026-12-17T16:39:40+05:30",
+  "generated_at_ist": "2026-12-17T16:50:58+05:30",
   "scan_date_ist": "2026-12-17",
   "market_regime": {
     "status": "GREEN",
@@ -21,7 +21,7 @@
     "NIFTY DEFENCE",
     "NIFTY CAPITAL MKTS",
     "NIFTY EV & AUTO",
-    "NIFTY CONSUMPTION"
+    "NIFTY AUTO"
   ],
   "summary": {
     "universe_scanned": 690,
@@ -605,7 +605,7 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=WELSPUNLIV&entry=302.85&stop=284.32&sector=Textiles&setup=Darvas+%2F+52W",
-      "setup_score": 89,
+      "setup_score": 82,
       "setup_grade": "A+",
       "eps_growth_yoy": 1202.8,
       "rev_growth_yoy": 16.3,
@@ -637,7 +637,6 @@
             "U/D 1.46x",
             "6w Base",
             "ADR 4.1%",
-            "Lead Sector",
             "EPS +1203%"
           ]
         },
@@ -876,7 +875,7 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=SANSERA&entry=5247.8&stop=4938.18&sector=Automobile+and+Auto+Components&setup=EMA+Pullback",
-      "setup_score": 68,
+      "setup_score": 75,
       "setup_grade": "A",
       "eps_growth_yoy": 50.6,
       "rev_growth_yoy": 32.3,
@@ -895,6 +894,7 @@
             "U/D 2.46x",
             "6w Base",
             "ADR 3.7%",
+            "Lead Sector",
             "EPS +51%"
           ]
         },
@@ -1010,7 +1010,7 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=THOMASCOOK&entry=134.78&stop=122.78&sector=Consumer+Services&setup=EMA+Pullback",
-      "setup_score": 63,
+      "setup_score": 56,
       "setup_grade": "B",
       "eps_growth_yoy": -22.2,
       "rev_growth_yoy": -6.3,
@@ -1042,7 +1042,6 @@
             "U/D 4.95x",
             "3w Base",
             "ADR 6.0%",
-            "Lead Sector",
             "EPS -22%"
           ]
         },
@@ -1080,142 +1079,6 @@
       "primary_trader": "Mark Minervini",
       "primary_trader_grade": "A+",
       "vel_rank": 508.8
-    },
-    {
-      "symbol": "EIHOTEL",
-      "company": "EIH Ltd.",
-      "industry": "Consumer Services",
-      "sector_tag": "NIFTY CONSUMPTION",
-      "cap_tier": "NIFTY SMALLCAP 250",
-      "price_band": "20%",
-      "setup_type": "EMA Pullback",
-      "strategies": [
-        "EMA Pullback",
-        "RS Leader"
-      ],
-      "close": 365.1,
-      "rs_rank": 88.3,
-      "rs_new_high": false,
-      "high_52w": 393.3,
-      "low_52w": 269.93,
-      "pct_off_52w": -7.17,
-      "pct_above_52w_low": 35.26,
-      "adr_20_pct": 4.11,
-      "vcp_contracting": true,
-      "darvas_box_high": 393.3,
-      "darvas_box_low": 303.3,
-      "darvas_box_height_pct": 22.88,
-      "minervini_tt_score": 7,
-      "ret_20d": 16.48,
-      "ret_2m": 23.99,
-      "ret_63d": 28.65,
-      "ret_6m": 19.99,
-      "ret_1y": -3.12,
-      "book": "CORE",
-      "st_10_3": 334.65,
-      "st_10_4": 319.84,
-      "dc20_low": 303.3,
-      "trail_rule": "Dual Trail (ST 10/3 + 20D Low)",
-      "base_weeks": 6,
-      "dist_from_pivot_pct": -7.17,
-      "dist_from_ema20_pct": 4.13,
-      "turnover_cr": 40.34,
-      "vol_ratio": 0.17,
-      "vcp_ratio": 1.23,
-      "ema10": 361.49,
-      "ema20": 350.62,
-      "ema50": 330.55,
-      "ema200": 321.97,
-      "stage2": true,
-      "ud_vol_ratio": 8.81,
-      "trigger_note": "Low-risk pullback to rising 10-EMA (vol 0.17x)",
-      "tradingview_url": "https://www.tradingview.com/chart/?symbol=NSE:EIHOTEL",
-      "screener_url": "https://www.screener.in/company/EIHOTEL/consolidated/",
-      "buy_zone": [
-        359.68,
-        370.58
-      ],
-      "entry_ref": 365.1,
-      "initial_stop": 339.76,
-      "raw_initial_stop": 339.75,
-      "stop_clamped": false,
-      "risk_pct": 6.94,
-      "be_trigger_2r": 415.78,
-      "target_2r": 415.78,
-      "target_3r": 441.12,
-      "size_multiplier": 1.0,
-      "volume_confirmed": false,
-      "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=EIHOTEL&entry=365.1&stop=339.76&sector=Consumer+Services&setup=EMA+Pullback",
-      "setup_score": 73,
-      "setup_grade": "A",
-      "eps_growth_yoy": 19.9,
-      "rev_growth_yoy": 16.1,
-      "roe_pct": 14.7,
-      "inst_pct": 14.9,
-      "fundamental_flag": "PASS",
-      "fundamental_note": "Fundamentals OK: Qtr EPS +20%, Sales +16%",
-      "trader_matches": [
-        {
-          "key": "oneil",
-          "name": "William O'Neil",
-          "system": "CAN SLIM",
-          "grade": "A+",
-          "reasons": [
-            "RS 88",
-            "U/D 8.81x",
-            "6w Base",
-            "ADR 4.1%",
-            "Lead Sector",
-            "EPS +20%"
-          ]
-        },
-        {
-          "key": "minervini",
-          "name": "Mark Minervini",
-          "system": "SEPA / VCP",
-          "grade": "A",
-          "reasons": [
-            "Trend 7/8",
-            "VCP 1.23 (Contracting)",
-            "RS 88",
-            "ADR 4.1%",
-            "Qtr EPS +20%"
-          ]
-        },
-        {
-          "key": "qullamaggie",
-          "name": "Qullamaggie",
-          "system": "Momentum Flag",
-          "grade": "A",
-          "reasons": [
-            "RS 88",
-            "ADR 4.1%",
-            "3M +29% / 6M +20%",
-            "10EMA +0.0%"
-          ]
-        },
-        {
-          "key": "darvas",
-          "name": "Nicolas Darvas",
-          "system": "Box Theory",
-          "grade": "B",
-          "reasons": [
-            "Box 22.9%",
-            "+35% off 52W L",
-            "-7.2% 52W H",
-            "ADR 4.1%"
-          ]
-        }
-      ],
-      "trader_names": [
-        "William O'Neil",
-        "Mark Minervini",
-        "Qullamaggie",
-        "Nicolas Darvas"
-      ],
-      "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+",
-      "vel_rank": 362.9
     },
     {
       "symbol": "SHADOWFAX",
@@ -1676,8 +1539,8 @@
       "size_multiplier": 1.0,
       "volume_confirmed": true,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=ITCHOTELS&entry=207.35&stop=197.67&sector=Consumer+Services&setup=Breakout+Ready",
-      "setup_score": 84,
-      "setup_grade": "A+",
+      "setup_score": 77,
+      "setup_grade": "A",
       "eps_growth_yoy": 51.4,
       "rev_growth_yoy": 25.6,
       "roe_pct": 8.2,
@@ -1708,7 +1571,6 @@
             "U/D 4.82x",
             "9w Base",
             "ADR 2.9%",
-            "Lead Sector",
             "EPS +51%"
           ]
         },
@@ -1882,143 +1744,6 @@
       "primary_trader": "Mark Minervini",
       "primary_trader_grade": "A+",
       "vel_rank": 236.5
-    },
-    {
-      "symbol": "PDSL",
-      "company": "PDS Ltd.",
-      "industry": "Textiles",
-      "sector_tag": "NIFTY CONSUMPTION",
-      "cap_tier": "NIFTY MICROCAP 250",
-      "price_band": "20%",
-      "setup_type": "Pocket Pivot",
-      "strategies": [
-        "Pocket Pivot",
-        "EMA Pullback",
-        "RS Leader"
-      ],
-      "close": 462.9,
-      "rs_rank": 87.3,
-      "rs_new_high": false,
-      "high_52w": 511.0,
-      "low_52w": 243.59,
-      "pct_off_52w": -9.41,
-      "pct_above_52w_low": 90.03,
-      "adr_20_pct": 5.35,
-      "vcp_contracting": true,
-      "darvas_box_high": 511.0,
-      "darvas_box_low": 399.4,
-      "darvas_box_height_pct": 21.84,
-      "minervini_tt_score": 8,
-      "ret_20d": 14.27,
-      "ret_2m": 36.99,
-      "ret_63d": 39.24,
-      "ret_6m": 39.3,
-      "ret_1y": 35.27,
-      "book": "MICROCAP",
-      "st_10_3": 414.18,
-      "st_10_4": 388.93,
-      "dc20_low": 400.95,
-      "trail_rule": "SuperTrend(10, 4.0) Close",
-      "base_weeks": 6,
-      "dist_from_pivot_pct": -9.41,
-      "dist_from_ema20_pct": 3.62,
-      "turnover_cr": 49.59,
-      "vol_ratio": 0.97,
-      "vcp_ratio": 1.12,
-      "ema10": 458.1,
-      "ema20": 446.74,
-      "ema50": 412.9,
-      "ema200": 363.93,
-      "stage2": true,
-      "ud_vol_ratio": 3.75,
-      "trigger_note": "Pocket Pivot inside base (0.97x vol); main pivot \u20b9511.0",
-      "tradingview_url": "https://www.tradingview.com/chart/?symbol=NSE:PDSL",
-      "screener_url": "https://www.screener.in/company/PDSL/consolidated/",
-      "buy_zone": [
-        455.81,
-        472.16
-      ],
-      "entry_ref": 462.9,
-      "initial_stop": 407.86,
-      "raw_initial_stop": 407.86,
-      "stop_clamped": false,
-      "risk_pct": 11.89,
-      "be_trigger_2r": 572.98,
-      "target_2r": 572.98,
-      "target_3r": 628.02,
-      "size_multiplier": 1.0,
-      "volume_confirmed": true,
-      "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=PDSL&entry=462.9&stop=407.86&sector=Textiles&setup=Pocket+Pivot",
-      "setup_score": 73,
-      "setup_grade": "A",
-      "eps_growth_yoy": 41.2,
-      "rev_growth_yoy": 29.6,
-      "roe_pct": 11.4,
-      "inst_pct": 4.1,
-      "fundamental_flag": "PASS",
-      "fundamental_note": "Fundamentals OK: Qtr EPS +41%, Sales +30%",
-      "trader_matches": [
-        {
-          "key": "oneil",
-          "name": "William O'Neil",
-          "system": "CAN SLIM",
-          "grade": "A+",
-          "reasons": [
-            "RS 87",
-            "U/D 3.75x",
-            "6w Base",
-            "ADR 5.3%",
-            "Lead Sector",
-            "EPS +41%"
-          ]
-        },
-        {
-          "key": "minervini",
-          "name": "Mark Minervini",
-          "system": "SEPA / VCP",
-          "grade": "A",
-          "reasons": [
-            "Trend 8/8",
-            "VCP 1.12 (Contracting)",
-            "RS 87",
-            "ADR 5.3%",
-            "Qtr EPS +41%"
-          ]
-        },
-        {
-          "key": "qullamaggie",
-          "name": "Qullamaggie",
-          "system": "Momentum Flag",
-          "grade": "A",
-          "reasons": [
-            "RS 87",
-            "ADR 5.3%",
-            "3M +39% / 6M +39%",
-            "10EMA +0.0%"
-          ]
-        },
-        {
-          "key": "darvas",
-          "name": "Nicolas Darvas",
-          "system": "Box Theory",
-          "grade": "B",
-          "reasons": [
-            "Box 21.8%",
-            "+90% off 52W L",
-            "-9.4% 52W H",
-            "ADR 5.3%"
-          ]
-        }
-      ],
-      "trader_names": [
-        "William O'Neil",
-        "Mark Minervini",
-        "Qullamaggie",
-        "Nicolas Darvas"
-      ],
-      "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+",
-      "vel_rank": 467.1
     },
     {
       "symbol": "MCX",
@@ -2562,6 +2287,142 @@
       "vel_rank": 312.0
     },
     {
+      "symbol": "PDSL",
+      "company": "PDS Ltd.",
+      "industry": "Textiles",
+      "sector_tag": "NIFTY CONSUMPTION",
+      "cap_tier": "NIFTY MICROCAP 250",
+      "price_band": "20%",
+      "setup_type": "Pocket Pivot",
+      "strategies": [
+        "Pocket Pivot",
+        "EMA Pullback",
+        "RS Leader"
+      ],
+      "close": 462.9,
+      "rs_rank": 87.3,
+      "rs_new_high": false,
+      "high_52w": 511.0,
+      "low_52w": 243.59,
+      "pct_off_52w": -9.41,
+      "pct_above_52w_low": 90.03,
+      "adr_20_pct": 5.35,
+      "vcp_contracting": true,
+      "darvas_box_high": 511.0,
+      "darvas_box_low": 399.4,
+      "darvas_box_height_pct": 21.84,
+      "minervini_tt_score": 8,
+      "ret_20d": 14.27,
+      "ret_2m": 36.99,
+      "ret_63d": 39.24,
+      "ret_6m": 39.3,
+      "ret_1y": 35.27,
+      "book": "MICROCAP",
+      "st_10_3": 414.18,
+      "st_10_4": 388.93,
+      "dc20_low": 400.95,
+      "trail_rule": "SuperTrend(10, 4.0) Close",
+      "base_weeks": 6,
+      "dist_from_pivot_pct": -9.41,
+      "dist_from_ema20_pct": 3.62,
+      "turnover_cr": 49.59,
+      "vol_ratio": 0.97,
+      "vcp_ratio": 1.12,
+      "ema10": 458.1,
+      "ema20": 446.74,
+      "ema50": 412.9,
+      "ema200": 363.93,
+      "stage2": true,
+      "ud_vol_ratio": 3.75,
+      "trigger_note": "Pocket Pivot inside base (0.97x vol); main pivot \u20b9511.0",
+      "tradingview_url": "https://www.tradingview.com/chart/?symbol=NSE:PDSL",
+      "screener_url": "https://www.screener.in/company/PDSL/consolidated/",
+      "buy_zone": [
+        455.81,
+        472.16
+      ],
+      "entry_ref": 462.9,
+      "initial_stop": 407.86,
+      "raw_initial_stop": 407.86,
+      "stop_clamped": false,
+      "risk_pct": 11.89,
+      "be_trigger_2r": 572.98,
+      "target_2r": 572.98,
+      "target_3r": 628.02,
+      "size_multiplier": 1.0,
+      "volume_confirmed": true,
+      "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=PDSL&entry=462.9&stop=407.86&sector=Textiles&setup=Pocket+Pivot",
+      "setup_score": 66,
+      "setup_grade": "B",
+      "eps_growth_yoy": 41.2,
+      "rev_growth_yoy": 29.6,
+      "roe_pct": 11.4,
+      "inst_pct": 4.1,
+      "fundamental_flag": "PASS",
+      "fundamental_note": "Fundamentals OK: Qtr EPS +41%, Sales +30%",
+      "trader_matches": [
+        {
+          "key": "minervini",
+          "name": "Mark Minervini",
+          "system": "SEPA / VCP",
+          "grade": "A",
+          "reasons": [
+            "Trend 8/8",
+            "VCP 1.12 (Contracting)",
+            "RS 87",
+            "ADR 5.3%",
+            "Qtr EPS +41%"
+          ]
+        },
+        {
+          "key": "oneil",
+          "name": "William O'Neil",
+          "system": "CAN SLIM",
+          "grade": "A",
+          "reasons": [
+            "RS 87",
+            "U/D 3.75x",
+            "6w Base",
+            "ADR 5.3%",
+            "EPS +41%"
+          ]
+        },
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "system": "Momentum Flag",
+          "grade": "A",
+          "reasons": [
+            "RS 87",
+            "ADR 5.3%",
+            "3M +39% / 6M +39%",
+            "10EMA +0.0%"
+          ]
+        },
+        {
+          "key": "darvas",
+          "name": "Nicolas Darvas",
+          "system": "Box Theory",
+          "grade": "B",
+          "reasons": [
+            "Box 21.8%",
+            "+90% off 52W L",
+            "-9.4% 52W H",
+            "ADR 5.3%"
+          ]
+        }
+      ],
+      "trader_names": [
+        "Mark Minervini",
+        "William O'Neil",
+        "Qullamaggie",
+        "Nicolas Darvas"
+      ],
+      "primary_trader": "Mark Minervini",
+      "primary_trader_grade": "A",
+      "vel_rank": 467.1
+    },
+    {
       "symbol": "QPOWER",
       "company": "QUALITY POWER ELECTRICAL EQUIPMENTS Ltd.",
       "industry": "Capital Goods",
@@ -2952,6 +2813,141 @@
       "vel_rank": 366.7
     },
     {
+      "symbol": "EIHOTEL",
+      "company": "EIH Ltd.",
+      "industry": "Consumer Services",
+      "sector_tag": "NIFTY CONSUMPTION",
+      "cap_tier": "NIFTY SMALLCAP 250",
+      "price_band": "20%",
+      "setup_type": "EMA Pullback",
+      "strategies": [
+        "EMA Pullback",
+        "RS Leader"
+      ],
+      "close": 365.1,
+      "rs_rank": 88.3,
+      "rs_new_high": false,
+      "high_52w": 393.3,
+      "low_52w": 269.93,
+      "pct_off_52w": -7.17,
+      "pct_above_52w_low": 35.26,
+      "adr_20_pct": 4.11,
+      "vcp_contracting": true,
+      "darvas_box_high": 393.3,
+      "darvas_box_low": 303.3,
+      "darvas_box_height_pct": 22.88,
+      "minervini_tt_score": 7,
+      "ret_20d": 16.48,
+      "ret_2m": 23.99,
+      "ret_63d": 28.65,
+      "ret_6m": 19.99,
+      "ret_1y": -3.12,
+      "book": "CORE",
+      "st_10_3": 334.65,
+      "st_10_4": 319.84,
+      "dc20_low": 303.3,
+      "trail_rule": "Dual Trail (ST 10/3 + 20D Low)",
+      "base_weeks": 6,
+      "dist_from_pivot_pct": -7.17,
+      "dist_from_ema20_pct": 4.13,
+      "turnover_cr": 40.34,
+      "vol_ratio": 0.17,
+      "vcp_ratio": 1.23,
+      "ema10": 361.49,
+      "ema20": 350.62,
+      "ema50": 330.55,
+      "ema200": 321.97,
+      "stage2": true,
+      "ud_vol_ratio": 8.81,
+      "trigger_note": "Low-risk pullback to rising 10-EMA (vol 0.17x)",
+      "tradingview_url": "https://www.tradingview.com/chart/?symbol=NSE:EIHOTEL",
+      "screener_url": "https://www.screener.in/company/EIHOTEL/consolidated/",
+      "buy_zone": [
+        359.68,
+        370.58
+      ],
+      "entry_ref": 365.1,
+      "initial_stop": 339.76,
+      "raw_initial_stop": 339.75,
+      "stop_clamped": false,
+      "risk_pct": 6.94,
+      "be_trigger_2r": 415.78,
+      "target_2r": 415.78,
+      "target_3r": 441.12,
+      "size_multiplier": 1.0,
+      "volume_confirmed": false,
+      "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=EIHOTEL&entry=365.1&stop=339.76&sector=Consumer+Services&setup=EMA+Pullback",
+      "setup_score": 66,
+      "setup_grade": "B",
+      "eps_growth_yoy": 19.9,
+      "rev_growth_yoy": 16.1,
+      "roe_pct": 14.7,
+      "inst_pct": 14.9,
+      "fundamental_flag": "PASS",
+      "fundamental_note": "Fundamentals OK: Qtr EPS +20%, Sales +16%",
+      "trader_matches": [
+        {
+          "key": "minervini",
+          "name": "Mark Minervini",
+          "system": "SEPA / VCP",
+          "grade": "A",
+          "reasons": [
+            "Trend 7/8",
+            "VCP 1.23 (Contracting)",
+            "RS 88",
+            "ADR 4.1%",
+            "Qtr EPS +20%"
+          ]
+        },
+        {
+          "key": "oneil",
+          "name": "William O'Neil",
+          "system": "CAN SLIM",
+          "grade": "A",
+          "reasons": [
+            "RS 88",
+            "U/D 8.81x",
+            "6w Base",
+            "ADR 4.1%",
+            "EPS +20%"
+          ]
+        },
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "system": "Momentum Flag",
+          "grade": "A",
+          "reasons": [
+            "RS 88",
+            "ADR 4.1%",
+            "3M +29% / 6M +20%",
+            "10EMA +0.0%"
+          ]
+        },
+        {
+          "key": "darvas",
+          "name": "Nicolas Darvas",
+          "system": "Box Theory",
+          "grade": "B",
+          "reasons": [
+            "Box 22.9%",
+            "+35% off 52W L",
+            "-7.2% 52W H",
+            "ADR 4.1%"
+          ]
+        }
+      ],
+      "trader_names": [
+        "Mark Minervini",
+        "William O'Neil",
+        "Qullamaggie",
+        "Nicolas Darvas"
+      ],
+      "primary_trader": "Mark Minervini",
+      "primary_trader_grade": "A",
+      "vel_rank": 362.9
+    },
+    {
       "symbol": "URBANCO",
       "company": "Urban Company Ltd.",
       "industry": "Consumer Services",
@@ -3015,8 +3011,8 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=URBANCO&entry=191.35&stop=177.88&sector=Consumer+Services&setup=EMA+Pullback",
-      "setup_score": 68,
-      "setup_grade": "A",
+      "setup_score": 61,
+      "setup_grade": "B",
       "eps_growth_yoy": null,
       "rev_growth_yoy": 41.4,
       "roe_pct": -21.5,
@@ -3046,7 +3042,6 @@
             "U/D 2.41x",
             "6w Base",
             "ADR 4.7%",
-            "Lead Sector",
             "Rev +41%"
           ]
         },
@@ -3136,8 +3131,8 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=CRAFTSMAN&entry=13830.0&stop=12965.62&sector=Automobile+and+Auto+Components&setup=Breakout+Ready",
-      "setup_score": 63,
-      "setup_grade": "B",
+      "setup_score": 70,
+      "setup_grade": "A",
       "eps_growth_yoy": 68.6,
       "rev_growth_yoy": 47.1,
       "roe_pct": 12.3,
@@ -3168,6 +3163,7 @@
             "U/D 2.52x",
             "6w Base",
             "ADR 4.2%",
+            "Lead Sector",
             "EPS +69%"
           ]
         },
@@ -4133,7 +4129,7 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=SONACOMS&entry=1013.4&stop=970.33&sector=Automobile+and+Auto+Components&setup=Breakout+Ready",
-      "setup_score": 60,
+      "setup_score": 67,
       "setup_grade": "B",
       "eps_growth_yoy": 29.3,
       "rev_growth_yoy": 34.9,
@@ -4254,8 +4250,8 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=BOSCHLTD&entry=58900.0&stop=56544.0&sector=Automobile+and+Auto+Components&setup=Breakout+Ready",
-      "setup_score": 65,
-      "setup_grade": "B",
+      "setup_score": 72,
+      "setup_grade": "A",
       "eps_growth_yoy": 51.6,
       "rev_growth_yoy": 59.7,
       "roe_pct": 23.3,
@@ -4286,6 +4282,7 @@
             "U/D 4.09x",
             "7w Base",
             "ADR 2.3%",
+            "Lead Sector",
             "EPS +52%"
           ]
         },
@@ -4824,7 +4821,7 @@
       "size_multiplier": 1.0,
       "volume_confirmed": true,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=SEDEMAC&entry=3650.0&stop=3260.18&sector=Automobile+and+Auto+Components&setup=Breakout+Ready",
-      "setup_score": 56,
+      "setup_score": 63,
       "setup_grade": "B",
       "eps_growth_yoy": 30.0,
       "rev_growth_yoy": 39.8,
@@ -4843,6 +4840,7 @@
             "U/D 4.26x",
             "19w Base",
             "ADR 3.9%",
+            "Lead Sector",
             "EPS +30%"
           ]
         },
@@ -5103,7 +5101,7 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=MINDACORP&entry=816.2&stop=770.57&sector=Automobile+and+Auto+Components&setup=Breakout+Ready",
-      "setup_score": 52,
+      "setup_score": 59,
       "setup_grade": "B",
       "eps_growth_yoy": 69.1,
       "rev_growth_yoy": 42.6,
@@ -7322,7 +7320,7 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=WELSPUNLIV&entry=302.85&stop=284.32&sector=Textiles&setup=Darvas+%2F+52W",
-      "setup_score": 89,
+      "setup_score": 82,
       "setup_grade": "A+",
       "eps_growth_yoy": 1202.8,
       "rev_growth_yoy": 16.3,
@@ -7354,7 +7352,6 @@
             "U/D 1.46x",
             "6w Base",
             "ADR 4.1%",
-            "Lead Sector",
             "EPS +1203%"
           ]
         },
@@ -7716,8 +7713,8 @@
       "size_multiplier": 1.0,
       "volume_confirmed": true,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=ITCHOTELS&entry=207.35&stop=197.67&sector=Consumer+Services&setup=Breakout+Ready",
-      "setup_score": 84,
-      "setup_grade": "A+",
+      "setup_score": 77,
+      "setup_grade": "A",
       "eps_growth_yoy": 51.4,
       "rev_growth_yoy": 25.6,
       "roe_pct": 8.2,
@@ -7748,7 +7745,6 @@
             "U/D 4.82x",
             "9w Base",
             "ADR 2.9%",
-            "Lead Sector",
             "EPS +51%"
           ]
         },
@@ -8649,8 +8645,8 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=CRAFTSMAN&entry=13830.0&stop=12965.62&sector=Automobile+and+Auto+Components&setup=Breakout+Ready",
-      "setup_score": 63,
-      "setup_grade": "B",
+      "setup_score": 70,
+      "setup_grade": "A",
       "eps_growth_yoy": 68.6,
       "rev_growth_yoy": 47.1,
       "roe_pct": 12.3,
@@ -8681,6 +8677,7 @@
             "U/D 2.52x",
             "6w Base",
             "ADR 4.2%",
+            "Lead Sector",
             "EPS +69%"
           ]
         },
@@ -9162,7 +9159,7 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=SONACOMS&entry=1013.4&stop=970.33&sector=Automobile+and+Auto+Components&setup=Breakout+Ready",
-      "setup_score": 60,
+      "setup_score": 67,
       "setup_grade": "B",
       "eps_growth_yoy": 29.3,
       "rev_growth_yoy": 34.9,
@@ -9283,8 +9280,8 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=BOSCHLTD&entry=58900.0&stop=56544.0&sector=Automobile+and+Auto+Components&setup=Breakout+Ready",
-      "setup_score": 65,
-      "setup_grade": "B",
+      "setup_score": 72,
+      "setup_grade": "A",
       "eps_growth_yoy": 51.6,
       "rev_growth_yoy": 59.7,
       "roe_pct": 23.3,
@@ -9315,6 +9312,7 @@
             "U/D 4.09x",
             "7w Base",
             "ADR 2.3%",
+            "Lead Sector",
             "EPS +52%"
           ]
         },
@@ -9746,7 +9744,7 @@
       "size_multiplier": 1.0,
       "volume_confirmed": true,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=SEDEMAC&entry=3650.0&stop=3260.18&sector=Automobile+and+Auto+Components&setup=Breakout+Ready",
-      "setup_score": 56,
+      "setup_score": 63,
       "setup_grade": "B",
       "eps_growth_yoy": 30.0,
       "rev_growth_yoy": 39.8,
@@ -9765,6 +9763,7 @@
             "U/D 4.26x",
             "19w Base",
             "ADR 3.9%",
+            "Lead Sector",
             "EPS +30%"
           ]
         },
@@ -9932,7 +9931,7 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=MINDACORP&entry=816.2&stop=770.57&sector=Automobile+and+Auto+Components&setup=Breakout+Ready",
-      "setup_score": 52,
+      "setup_score": 59,
       "setup_grade": "B",
       "eps_growth_yoy": 69.1,
       "rev_growth_yoy": 42.6,
@@ -10727,8 +10726,8 @@
       "size_multiplier": 1.0,
       "volume_confirmed": true,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=PDSL&entry=462.9&stop=407.86&sector=Textiles&setup=Pocket+Pivot",
-      "setup_score": 73,
-      "setup_grade": "A",
+      "setup_score": 66,
+      "setup_grade": "B",
       "eps_growth_yoy": 41.2,
       "rev_growth_yoy": 29.6,
       "roe_pct": 11.4,
@@ -10736,20 +10735,6 @@
       "fundamental_flag": "PASS",
       "fundamental_note": "Fundamentals OK: Qtr EPS +41%, Sales +30%",
       "trader_matches": [
-        {
-          "key": "oneil",
-          "name": "William O'Neil",
-          "system": "CAN SLIM",
-          "grade": "A+",
-          "reasons": [
-            "RS 87",
-            "U/D 3.75x",
-            "6w Base",
-            "ADR 5.3%",
-            "Lead Sector",
-            "EPS +41%"
-          ]
-        },
         {
           "key": "minervini",
           "name": "Mark Minervini",
@@ -10761,6 +10746,19 @@
             "RS 87",
             "ADR 5.3%",
             "Qtr EPS +41%"
+          ]
+        },
+        {
+          "key": "oneil",
+          "name": "William O'Neil",
+          "system": "CAN SLIM",
+          "grade": "A",
+          "reasons": [
+            "RS 87",
+            "U/D 3.75x",
+            "6w Base",
+            "ADR 5.3%",
+            "EPS +41%"
           ]
         },
         {
@@ -10789,13 +10787,13 @@
         }
       ],
       "trader_names": [
-        "William O'Neil",
         "Mark Minervini",
+        "William O'Neil",
         "Qullamaggie",
         "Nicolas Darvas"
       ],
-      "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+",
+      "primary_trader": "Mark Minervini",
+      "primary_trader_grade": "A",
       "vel_rank": 467.1
     }
   ],
@@ -11230,7 +11228,7 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=SANSERA&entry=5247.8&stop=4938.18&sector=Automobile+and+Auto+Components&setup=EMA+Pullback",
-      "setup_score": 68,
+      "setup_score": 75,
       "setup_grade": "A",
       "eps_growth_yoy": 50.6,
       "rev_growth_yoy": 32.3,
@@ -11249,6 +11247,7 @@
             "U/D 2.46x",
             "6w Base",
             "ADR 3.7%",
+            "Lead Sector",
             "EPS +51%"
           ]
         },
@@ -11364,7 +11363,7 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=THOMASCOOK&entry=134.78&stop=122.78&sector=Consumer+Services&setup=EMA+Pullback",
-      "setup_score": 63,
+      "setup_score": 56,
       "setup_grade": "B",
       "eps_growth_yoy": -22.2,
       "rev_growth_yoy": -6.3,
@@ -11396,7 +11395,6 @@
             "U/D 4.95x",
             "3w Base",
             "ADR 6.0%",
-            "Lead Sector",
             "EPS -22%"
           ]
         },
@@ -11434,142 +11432,6 @@
       "primary_trader": "Mark Minervini",
       "primary_trader_grade": "A+",
       "vel_rank": 508.8
-    },
-    {
-      "symbol": "EIHOTEL",
-      "company": "EIH Ltd.",
-      "industry": "Consumer Services",
-      "sector_tag": "NIFTY CONSUMPTION",
-      "cap_tier": "NIFTY SMALLCAP 250",
-      "price_band": "20%",
-      "setup_type": "EMA Pullback",
-      "strategies": [
-        "EMA Pullback",
-        "RS Leader"
-      ],
-      "close": 365.1,
-      "rs_rank": 88.3,
-      "rs_new_high": false,
-      "high_52w": 393.3,
-      "low_52w": 269.93,
-      "pct_off_52w": -7.17,
-      "pct_above_52w_low": 35.26,
-      "adr_20_pct": 4.11,
-      "vcp_contracting": true,
-      "darvas_box_high": 393.3,
-      "darvas_box_low": 303.3,
-      "darvas_box_height_pct": 22.88,
-      "minervini_tt_score": 7,
-      "ret_20d": 16.48,
-      "ret_2m": 23.99,
-      "ret_63d": 28.65,
-      "ret_6m": 19.99,
-      "ret_1y": -3.12,
-      "book": "CORE",
-      "st_10_3": 334.65,
-      "st_10_4": 319.84,
-      "dc20_low": 303.3,
-      "trail_rule": "Dual Trail (ST 10/3 + 20D Low)",
-      "base_weeks": 6,
-      "dist_from_pivot_pct": -7.17,
-      "dist_from_ema20_pct": 4.13,
-      "turnover_cr": 40.34,
-      "vol_ratio": 0.17,
-      "vcp_ratio": 1.23,
-      "ema10": 361.49,
-      "ema20": 350.62,
-      "ema50": 330.55,
-      "ema200": 321.97,
-      "stage2": true,
-      "ud_vol_ratio": 8.81,
-      "trigger_note": "Low-risk pullback to rising 10-EMA (vol 0.17x)",
-      "tradingview_url": "https://www.tradingview.com/chart/?symbol=NSE:EIHOTEL",
-      "screener_url": "https://www.screener.in/company/EIHOTEL/consolidated/",
-      "buy_zone": [
-        359.68,
-        370.58
-      ],
-      "entry_ref": 365.1,
-      "initial_stop": 339.76,
-      "raw_initial_stop": 339.75,
-      "stop_clamped": false,
-      "risk_pct": 6.94,
-      "be_trigger_2r": 415.78,
-      "target_2r": 415.78,
-      "target_3r": 441.12,
-      "size_multiplier": 1.0,
-      "volume_confirmed": false,
-      "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=EIHOTEL&entry=365.1&stop=339.76&sector=Consumer+Services&setup=EMA+Pullback",
-      "setup_score": 73,
-      "setup_grade": "A",
-      "eps_growth_yoy": 19.9,
-      "rev_growth_yoy": 16.1,
-      "roe_pct": 14.7,
-      "inst_pct": 14.9,
-      "fundamental_flag": "PASS",
-      "fundamental_note": "Fundamentals OK: Qtr EPS +20%, Sales +16%",
-      "trader_matches": [
-        {
-          "key": "oneil",
-          "name": "William O'Neil",
-          "system": "CAN SLIM",
-          "grade": "A+",
-          "reasons": [
-            "RS 88",
-            "U/D 8.81x",
-            "6w Base",
-            "ADR 4.1%",
-            "Lead Sector",
-            "EPS +20%"
-          ]
-        },
-        {
-          "key": "minervini",
-          "name": "Mark Minervini",
-          "system": "SEPA / VCP",
-          "grade": "A",
-          "reasons": [
-            "Trend 7/8",
-            "VCP 1.23 (Contracting)",
-            "RS 88",
-            "ADR 4.1%",
-            "Qtr EPS +20%"
-          ]
-        },
-        {
-          "key": "qullamaggie",
-          "name": "Qullamaggie",
-          "system": "Momentum Flag",
-          "grade": "A",
-          "reasons": [
-            "RS 88",
-            "ADR 4.1%",
-            "3M +29% / 6M +20%",
-            "10EMA +0.0%"
-          ]
-        },
-        {
-          "key": "darvas",
-          "name": "Nicolas Darvas",
-          "system": "Box Theory",
-          "grade": "B",
-          "reasons": [
-            "Box 22.9%",
-            "+35% off 52W L",
-            "-7.2% 52W H",
-            "ADR 4.1%"
-          ]
-        }
-      ],
-      "trader_names": [
-        "William O'Neil",
-        "Mark Minervini",
-        "Qullamaggie",
-        "Nicolas Darvas"
-      ],
-      "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+",
-      "vel_rank": 362.9
     },
     {
       "symbol": "LAURUSLABS",
@@ -12112,6 +11974,141 @@
       "vel_rank": 367.8
     },
     {
+      "symbol": "EIHOTEL",
+      "company": "EIH Ltd.",
+      "industry": "Consumer Services",
+      "sector_tag": "NIFTY CONSUMPTION",
+      "cap_tier": "NIFTY SMALLCAP 250",
+      "price_band": "20%",
+      "setup_type": "EMA Pullback",
+      "strategies": [
+        "EMA Pullback",
+        "RS Leader"
+      ],
+      "close": 365.1,
+      "rs_rank": 88.3,
+      "rs_new_high": false,
+      "high_52w": 393.3,
+      "low_52w": 269.93,
+      "pct_off_52w": -7.17,
+      "pct_above_52w_low": 35.26,
+      "adr_20_pct": 4.11,
+      "vcp_contracting": true,
+      "darvas_box_high": 393.3,
+      "darvas_box_low": 303.3,
+      "darvas_box_height_pct": 22.88,
+      "minervini_tt_score": 7,
+      "ret_20d": 16.48,
+      "ret_2m": 23.99,
+      "ret_63d": 28.65,
+      "ret_6m": 19.99,
+      "ret_1y": -3.12,
+      "book": "CORE",
+      "st_10_3": 334.65,
+      "st_10_4": 319.84,
+      "dc20_low": 303.3,
+      "trail_rule": "Dual Trail (ST 10/3 + 20D Low)",
+      "base_weeks": 6,
+      "dist_from_pivot_pct": -7.17,
+      "dist_from_ema20_pct": 4.13,
+      "turnover_cr": 40.34,
+      "vol_ratio": 0.17,
+      "vcp_ratio": 1.23,
+      "ema10": 361.49,
+      "ema20": 350.62,
+      "ema50": 330.55,
+      "ema200": 321.97,
+      "stage2": true,
+      "ud_vol_ratio": 8.81,
+      "trigger_note": "Low-risk pullback to rising 10-EMA (vol 0.17x)",
+      "tradingview_url": "https://www.tradingview.com/chart/?symbol=NSE:EIHOTEL",
+      "screener_url": "https://www.screener.in/company/EIHOTEL/consolidated/",
+      "buy_zone": [
+        359.68,
+        370.58
+      ],
+      "entry_ref": 365.1,
+      "initial_stop": 339.76,
+      "raw_initial_stop": 339.75,
+      "stop_clamped": false,
+      "risk_pct": 6.94,
+      "be_trigger_2r": 415.78,
+      "target_2r": 415.78,
+      "target_3r": 441.12,
+      "size_multiplier": 1.0,
+      "volume_confirmed": false,
+      "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=EIHOTEL&entry=365.1&stop=339.76&sector=Consumer+Services&setup=EMA+Pullback",
+      "setup_score": 66,
+      "setup_grade": "B",
+      "eps_growth_yoy": 19.9,
+      "rev_growth_yoy": 16.1,
+      "roe_pct": 14.7,
+      "inst_pct": 14.9,
+      "fundamental_flag": "PASS",
+      "fundamental_note": "Fundamentals OK: Qtr EPS +20%, Sales +16%",
+      "trader_matches": [
+        {
+          "key": "minervini",
+          "name": "Mark Minervini",
+          "system": "SEPA / VCP",
+          "grade": "A",
+          "reasons": [
+            "Trend 7/8",
+            "VCP 1.23 (Contracting)",
+            "RS 88",
+            "ADR 4.1%",
+            "Qtr EPS +20%"
+          ]
+        },
+        {
+          "key": "oneil",
+          "name": "William O'Neil",
+          "system": "CAN SLIM",
+          "grade": "A",
+          "reasons": [
+            "RS 88",
+            "U/D 8.81x",
+            "6w Base",
+            "ADR 4.1%",
+            "EPS +20%"
+          ]
+        },
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "system": "Momentum Flag",
+          "grade": "A",
+          "reasons": [
+            "RS 88",
+            "ADR 4.1%",
+            "3M +29% / 6M +20%",
+            "10EMA +0.0%"
+          ]
+        },
+        {
+          "key": "darvas",
+          "name": "Nicolas Darvas",
+          "system": "Box Theory",
+          "grade": "B",
+          "reasons": [
+            "Box 22.9%",
+            "+35% off 52W L",
+            "-7.2% 52W H",
+            "ADR 4.1%"
+          ]
+        }
+      ],
+      "trader_names": [
+        "Mark Minervini",
+        "William O'Neil",
+        "Qullamaggie",
+        "Nicolas Darvas"
+      ],
+      "primary_trader": "Mark Minervini",
+      "primary_trader_grade": "A",
+      "vel_rank": 362.9
+    },
+    {
       "symbol": "URBANCO",
       "company": "Urban Company Ltd.",
       "industry": "Consumer Services",
@@ -12175,8 +12172,8 @@
       "size_multiplier": 1.0,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=URBANCO&entry=191.35&stop=177.88&sector=Consumer+Services&setup=EMA+Pullback",
-      "setup_score": 68,
-      "setup_grade": "A",
+      "setup_score": 61,
+      "setup_grade": "B",
       "eps_growth_yoy": null,
       "rev_growth_yoy": 41.4,
       "roe_pct": -21.5,
@@ -12206,7 +12203,6 @@
             "U/D 2.41x",
             "6w Base",
             "ADR 4.7%",
-            "Lead Sector",
             "Rev +41%"
           ]
         },
