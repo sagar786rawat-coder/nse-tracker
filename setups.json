@@ -1,5 +1,5 @@
 {
-  "generated_at_ist": "2026-12-22T16:55:32+05:30",
+  "generated_at_ist": "2026-12-22T18:40:32+05:30",
   "scan_date_ist": "2026-12-22",
   "market_regime": {
     "status": "YELLOW",
@@ -28,7 +28,7 @@
     "NIFTY CAPITAL MKTS"
   ],
   "summary": {
-    "universe_scanned": 1042,
+    "universe_scanned": 1041,
     "uptrend_qualified": 226,
     "breakout_ready_count": 19,
     "pocket_pivot_count": 0,
