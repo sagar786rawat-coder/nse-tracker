@@ -1,5 +1,5 @@
 {
-  "generated_at_ist": "2026-12-30T16:52:48+05:30",
+  "generated_at_ist": "2026-12-30T23:37:31+05:30",
   "scan_date_ist": "2026-12-30",
   "market_regime": {
     "status": "RED",
@@ -23,11 +23,10 @@
     "micro_regime_day": 0
   },
   "leading_sectors": [
-    "NIFTY PHARMA",
-    "NIFTY CAPITAL MKTS"
+    "NIFTY PHARMA"
   ],
   "summary": {
-    "universe_scanned": 1036,
+    "universe_scanned": 1034,
     "uptrend_qualified": 179,
     "breakout_ready_count": 18,
     "pocket_pivot_count": 2,
