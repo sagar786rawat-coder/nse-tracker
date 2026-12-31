@@ -1,5 +1,5 @@
 {
-  "generated_at_ist": "2026-12-31T20:36:11+05:30",
+  "generated_at_ist": "2026-12-31T23:45:36+05:30",
   "scan_date_ist": "2026-12-31",
   "market_regime": {
     "status": "YELLOW",
@@ -23,7 +23,10 @@
     "micro_regime_day": 0
   },
   "leading_sectors": [
-    "NIFTY PHARMA"
+    "NIFTY PHARMA",
+    "NIFTY CAPITAL MKTS",
+    "NIFTY TOURISM",
+    "NIFTY REALTY"
   ],
   "summary": {
     "universe_scanned": 1030,
@@ -4696,8 +4699,8 @@
       "size_multiplier": 0.5,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=SUNTECK&entry=358.0&stop=327.25&sector=Realty&setup=Breakout+Ready",
-      "setup_score": 66,
-      "setup_grade": "B",
+      "setup_score": 73,
+      "setup_grade": "A",
       "eps_growth_yoy": 18.8,
       "rev_growth_yoy": 27.1,
       "roe_pct": 5.5,
@@ -4731,6 +4734,7 @@
             "U/D 4.02x",
             "9w Base",
             "ADR 3.2%",
+            "Lead Sector",
             "EPS +19%"
           ]
         },
@@ -8190,8 +8194,8 @@
       "size_multiplier": 0.5,
       "volume_confirmed": false,
       "tradepulse_url": "https://sagar786rawat-coder.github.io/tradepulse/?symbol=SUNTECK&entry=358.0&stop=327.25&sector=Realty&setup=Breakout+Ready",
-      "setup_score": 66,
-      "setup_grade": "B",
+      "setup_score": 73,
+      "setup_grade": "A",
       "eps_growth_yoy": 18.8,
       "rev_growth_yoy": 27.1,
       "roe_pct": 5.5,
@@ -8225,6 +8229,7 @@
             "U/D 4.02x",
             "9w Base",
             "ADR 3.2%",
+            "Lead Sector",
             "EPS +19%"
           ]
         },
