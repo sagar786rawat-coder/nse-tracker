@@ -1,5 +1,5 @@
 {
-  "generated_at_ist": "2027-01-02T20:22:02+05:30",
+  "generated_at_ist": "2027-01-02T20:39:46+05:30",
   "scan_date_ist": "2027-01-02",
   "last_candle_date": "2027-01-01",
   "data_age_days": 1,
@@ -14,7 +14,7 @@
     "mismatched": 0,
     "symbols": {}
   },
-  "nse_results_calendar": 101,
+  "nse_results_calendar": 102,
   "exit_monitor": {
     "ABB": {
       "c": 7505.0,
@@ -12304,6 +12304,18 @@
       "d": "2027-01-01",
       "b": "C"
     },
+    "SSRETAIL": {
+      "c": 593.55,
+      "h": 600.35,
+      "l": 584.0,
+      "st3": 648.78,
+      "st4": 669.2,
+      "dc20": 576.05,
+      "adr": 2.95,
+      "ms": 8.0,
+      "d": "2027-01-01",
+      "b": "C"
+    },
     "STEAMHOUSE": {
       "c": 148.71,
       "h": 150.0,
@@ -13999,21 +14011,21 @@
         "SONACOMS",
         "ANANDRATHI",
         "HONASA",
-        "CRAFTSMAN",
         "GLAND",
         "THELEELA",
+        "CRAFTSMAN",
         "GLENMARK",
         "CORONA",
         "GRWRHITECH",
         "LENSKART",
         "AUROPHARMA",
-        "ANTHEM",
-        "SHYAMMETL",
         "FORCEMOT",
+        "ANTHEM",
         "NYKAA",
         "FLUOROCHEM",
         "LALPATHLAB",
         "EMCURE",
+        "SHYAMMETL",
         "NAZARA"
       ],
       "buy": [],
