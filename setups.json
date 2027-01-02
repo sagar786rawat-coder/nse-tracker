@@ -1,5 +1,5 @@
 {
-  "generated_at_ist": "2027-01-02T18:15:15+05:30",
+  "generated_at_ist": "2027-01-02T20:22:02+05:30",
   "scan_date_ist": "2027-01-02",
   "last_candle_date": "2027-01-01",
   "data_age_days": 1,
@@ -12304,18 +12304,6 @@
       "d": "2027-01-01",
       "b": "C"
     },
-    "SSRETAIL": {
-      "c": 593.55,
-      "h": 600.35,
-      "l": 584.0,
-      "st3": 648.78,
-      "st4": 669.2,
-      "dc20": 576.05,
-      "adr": 2.95,
-      "ms": 8.0,
-      "d": "2027-01-01",
-      "b": "C"
-    },
     "STEAMHOUSE": {
       "c": 148.71,
       "h": 150.0,
@@ -13115,6 +13103,1366 @@
       "qullamaggie": 33
     }
   },
+  "new_rules": [
+    {
+      "symbol": "ATHERENERG",
+      "company": "Ather Energy Ltd.",
+      "industry": "Automobile and Auto Components",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 6.6% below 52W high"
+        }
+      ],
+      "close": 2104.0,
+      "rs_rank": 100.0,
+      "pct_off_52w": -6.64,
+      "dist_from_pivot_pct": -6.64,
+      "vol_ratio": 0.6,
+      "adr_20_pct": 3.62,
+      "sl_pct": 4.53,
+      "stop": 2008.79,
+      "gtt": 1966.71,
+      "setup_type": "EMA Pullback",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": true,
+      "lc_risk_level": "LOW",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "LAURUSLABS",
+      "company": "Laurus Labs Ltd.",
+      "industry": "Healthcare",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 7.8% below 52W high"
+        }
+      ],
+      "close": 2701.9,
+      "rs_rank": 97.8,
+      "pct_off_52w": -7.83,
+      "dist_from_pivot_pct": -7.83,
+      "vol_ratio": 0.44,
+      "adr_20_pct": 3.5,
+      "sl_pct": 4.38,
+      "stop": 2583.69,
+      "gtt": 2529.65,
+      "setup_type": "EMA Pullback",
+      "earnings_date": "2027-01-22",
+      "earnings_soon": false,
+      "asm": true,
+      "lc_risk_level": "LOW",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "SAILIFE",
+      "company": "Sai Life Sciences Ltd.",
+      "industry": "Healthcare",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 8.7% below 52W high"
+        }
+      ],
+      "close": 2116.8,
+      "rs_rank": 96.4,
+      "pct_off_52w": -8.67,
+      "dist_from_pivot_pct": -8.67,
+      "vol_ratio": 0.55,
+      "adr_20_pct": 3.94,
+      "sl_pct": 4.92,
+      "stop": 2012.55,
+      "gtt": 1970.21,
+      "setup_type": "EMA Pullback",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "LOW",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "AETHER",
+      "company": "Aether Industries Ltd.",
+      "industry": "Chemicals",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 2.2% below 52W high"
+        }
+      ],
+      "close": 2150.5,
+      "rs_rank": 95.7,
+      "pct_off_52w": -2.16,
+      "dist_from_pivot_pct": -2.16,
+      "vol_ratio": 0.7,
+      "adr_20_pct": 3.95,
+      "sl_pct": 4.94,
+      "stop": 2044.32,
+      "gtt": 2001.31,
+      "setup_type": "Breakout Ready",
+      "earnings_date": "2027-01-18",
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "LOW",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "RKFORGE",
+      "company": "Ramkrishna Forgings Ltd.",
+      "industry": "Automobile and Auto Components",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 1.0% below 52W high"
+        },
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +0.9% above pivot on 1.45x volume"
+        }
+      ],
+      "close": 939.15,
+      "rs_rank": 90.6,
+      "pct_off_52w": -1.04,
+      "dist_from_pivot_pct": 0.89,
+      "vol_ratio": 1.45,
+      "adr_20_pct": 3.79,
+      "sl_pct": 4.74,
+      "stop": 894.66,
+      "gtt": 875.87,
+      "setup_type": "Breakout Ready",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "LOW",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "FORCEMOT",
+      "company": "Force Motors Ltd.",
+      "industry": "Automobile and Auto Components",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +3.2% above pivot on 1.54x volume"
+        }
+      ],
+      "close": 28100.0,
+      "rs_rank": 88.4,
+      "pct_off_52w": -0.9,
+      "dist_from_pivot_pct": 3.23,
+      "vol_ratio": 1.54,
+      "adr_20_pct": 3.66,
+      "sl_pct": 4.58,
+      "stop": 26814.43,
+      "gtt": 26252.42,
+      "setup_type": "Extended",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "LOW",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "URBANCO",
+      "company": "Urban Company Ltd.",
+      "industry": "Consumer Services",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +1.8% above pivot on 1.88x volume"
+        }
+      ],
+      "close": 212.62,
+      "rs_rank": 87.7,
+      "pct_off_52w": -1.46,
+      "dist_from_pivot_pct": 1.78,
+      "vol_ratio": 1.88,
+      "adr_20_pct": 4.47,
+      "sl_pct": 5.59,
+      "stop": 200.74,
+      "gtt": 196.49,
+      "setup_type": "Extended",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "WATCH",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "MEESHO",
+      "company": "Meesho Ltd.",
+      "industry": "Consumer Services",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +1.5% above pivot on 2.69x volume"
+        }
+      ],
+      "close": 289.15,
+      "rs_rank": 81.9,
+      "pct_off_52w": -2.48,
+      "dist_from_pivot_pct": 1.46,
+      "vol_ratio": 2.69,
+      "adr_20_pct": 4.02,
+      "sl_pct": 5.02,
+      "stop": 274.62,
+      "gtt": 268.84,
+      "setup_type": "Breakout Ready",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "LOW",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "SANSERA",
+      "company": "Sansera Engineering Ltd.",
+      "industry": "Automobile and Auto Components",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ],
+      "close": 5403.0,
+      "rs_rank": 99.3,
+      "pct_off_52w": -3.71,
+      "dist_from_pivot_pct": -3.71,
+      "vol_ratio": 0.39,
+      "adr_20_pct": 3.46,
+      "sl_pct": 4.33,
+      "stop": 5169.32,
+      "gtt": 5061.26,
+      "setup_type": "EMA Pullback",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "LOW",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "CRAFTSMAN",
+      "company": "Craftsman Automation Ltd.",
+      "industry": "Automobile and Auto Components",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ],
+      "close": 13788.0,
+      "rs_rank": 89.1,
+      "pct_off_52w": -4.23,
+      "dist_from_pivot_pct": -4.23,
+      "vol_ratio": 0.89,
+      "adr_20_pct": 3.77,
+      "sl_pct": 4.71,
+      "stop": 13138.24,
+      "gtt": 12862.48,
+      "setup_type": "EMA Pullback",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "LOW",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "GLENMARK",
+      "company": "Glenmark Pharmaceuticals Ltd.",
+      "industry": "Healthcare",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ],
+      "close": 3374.7,
+      "rs_rank": 87.0,
+      "pct_off_52w": -1.11,
+      "dist_from_pivot_pct": -1.11,
+      "vol_ratio": 0.38,
+      "adr_20_pct": 3.27,
+      "sl_pct": 4.09,
+      "stop": 3236.76,
+      "gtt": 3169.27,
+      "setup_type": "Breakout Ready",
+      "earnings_date": "2027-01-29",
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "LOW",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "GLAND",
+      "company": "Gland Pharma Ltd.",
+      "industry": "Healthcare",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ],
+      "close": 3378.3,
+      "rs_rank": 86.2,
+      "pct_off_52w": -4.4,
+      "dist_from_pivot_pct": -4.4,
+      "vol_ratio": 0.58,
+      "adr_20_pct": 2.62,
+      "sl_pct": 4.0,
+      "stop": 3243.17,
+      "gtt": 3175.6,
+      "setup_type": "EMA Pullback",
+      "earnings_date": "2027-01-27",
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "LOW",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "CORONA",
+      "company": "CORONA Remedies Limited",
+      "industry": "IPO / Recent Listing",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ],
+      "close": 2632.5,
+      "rs_rank": 86.2,
+      "pct_off_52w": -5.81,
+      "dist_from_pivot_pct": -5.81,
+      "vol_ratio": 0.46,
+      "adr_20_pct": 3.94,
+      "sl_pct": 4.92,
+      "stop": 2502.85,
+      "gtt": 2450.2,
+      "setup_type": "EMA Pullback",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "WATCH",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "MOTILALOFS",
+      "company": "Motilal Oswal Financial Services Ltd.",
+      "industry": "Financial Services",
+      "book": "CORE",
+      "tags": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ],
+      "close": 1390.0,
+      "rs_rank": 83.3,
+      "pct_off_52w": -0.64,
+      "dist_from_pivot_pct": 2.29,
+      "vol_ratio": 0.97,
+      "adr_20_pct": 3.37,
+      "sl_pct": 4.21,
+      "stop": 1331.45,
+      "gtt": 1303.65,
+      "setup_type": "Breakout Ready",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "LOW",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "SUDEEPPHRM",
+      "company": "Sudeep Pharma Ltd.",
+      "industry": "Chemicals",
+      "book": "MICROCAP",
+      "tags": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 3.1% below 52W high"
+        },
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ],
+      "close": 1598.3,
+      "rs_rank": 97.8,
+      "pct_off_52w": -3.14,
+      "dist_from_pivot_pct": -3.14,
+      "vol_ratio": 0.62,
+      "adr_20_pct": 5.39,
+      "sl_pct": 9.75,
+      "stop": 1442.4,
+      "gtt": 1442.4,
+      "setup_type": "Breakout Ready",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": true,
+      "lc_risk_level": "HIGH",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "GREAVESCOT",
+      "company": "Greaves Cotton Ltd.",
+      "industry": "Capital Goods",
+      "book": "MICROCAP",
+      "tags": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 9.3% below 52W high"
+        },
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ],
+      "close": 362.55,
+      "rs_rank": 89.1,
+      "pct_off_52w": -9.29,
+      "dist_from_pivot_pct": -9.29,
+      "vol_ratio": 0.28,
+      "adr_20_pct": 5.5,
+      "sl_pct": 10.99,
+      "stop": 322.71,
+      "gtt": 322.71,
+      "setup_type": "EMA Pullback",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": true,
+      "lc_risk_level": "HIGH",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "UNIMECH",
+      "company": "Unimech Aerospace and Manufacturing Ltd.",
+      "industry": "Capital Goods",
+      "book": "MICROCAP",
+      "tags": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ],
+      "close": 1956.5,
+      "rs_rank": 82.6,
+      "pct_off_52w": -7.97,
+      "dist_from_pivot_pct": -7.97,
+      "vol_ratio": 0.42,
+      "adr_20_pct": 4.62,
+      "sl_pct": 9.21,
+      "stop": 1776.4,
+      "gtt": 1776.4,
+      "setup_type": "EMA Pullback",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "HIGH",
+      "price_mismatch": false
+    },
+    {
+      "symbol": "MBAPL",
+      "company": "Madhya Bharat Agro Products Ltd.",
+      "industry": "Chemicals",
+      "book": "MICROCAP",
+      "tags": [
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +0.0% above pivot on 3.24x volume"
+        }
+      ],
+      "close": 209.02,
+      "rs_rank": 95.7,
+      "pct_off_52w": -3.37,
+      "dist_from_pivot_pct": 0.01,
+      "vol_ratio": 3.24,
+      "adr_20_pct": 2.58,
+      "sl_pct": 8.57,
+      "stop": 191.11,
+      "gtt": 191.11,
+      "setup_type": "Breakout Ready",
+      "earnings_date": null,
+      "earnings_soon": false,
+      "asm": false,
+      "lc_risk_level": "WATCH",
+      "price_mismatch": false
+    }
+  ],
+  "calm_momentum": {
+    "as_of": "2027-01-01",
+    "list_date": "2026-12-31",
+    "stale": false,
+    "paper_only": true,
+    "last_day_of_month": false,
+    "holdings": [
+      {
+        "symbol": "DIVISLAB",
+        "company": "Divi's Laboratories Ltd.",
+        "industry": "Healthcare",
+        "rank": 1,
+        "close": 13097.0,
+        "ret_6m": 100.9,
+        "ret_12m": 103.1,
+        "daily_move": 2.0,
+        "turnover_cr": 746.3,
+        "entry_date": "2027-01-01",
+        "entry": 13000.0,
+        "peak": 13097.0,
+        "exit_level": 9822.75,
+        "pnl_pct": 0.7,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "SONACOMS",
+        "company": "Sona BLW Precision Forgings Ltd.",
+        "industry": "Automobile and Auto Components",
+        "rank": 2,
+        "close": 1025.3,
+        "ret_6m": 65.5,
+        "ret_12m": 111.3,
+        "daily_move": 2.01,
+        "turnover_cr": 187.4,
+        "entry_date": "2027-01-01",
+        "entry": 1026.1,
+        "peak": 1025.3,
+        "exit_level": 768.98,
+        "pnl_pct": -0.1,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "ANANDRATHI",
+        "company": "Anand Rathi Wealth Ltd.",
+        "industry": "Financial Services",
+        "rank": 3,
+        "close": 2475.0,
+        "ret_6m": 26.2,
+        "ret_12m": 64.0,
+        "daily_move": 1.14,
+        "turnover_cr": 91.3,
+        "entry_date": "2027-01-01",
+        "entry": 2471.9,
+        "peak": 2475.0,
+        "exit_level": 1856.25,
+        "pnl_pct": 0.1,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "HONASA",
+        "company": "Honasa Consumer Ltd.",
+        "industry": "Fast Moving Consumer Goods",
+        "rank": 4,
+        "close": 604.8,
+        "ret_6m": 30.5,
+        "ret_12m": 123.5,
+        "daily_move": 2.09,
+        "turnover_cr": 133.8,
+        "entry_date": "2027-01-01",
+        "entry": 583.0,
+        "peak": 604.8,
+        "exit_level": 453.6,
+        "pnl_pct": 3.7,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "GLAND",
+        "company": "Gland Pharma Ltd.",
+        "industry": "Healthcare",
+        "rank": 5,
+        "close": 3378.3,
+        "ret_6m": 38.1,
+        "ret_12m": 101.7,
+        "daily_move": 1.96,
+        "turnover_cr": 104.3,
+        "entry_date": "2027-01-01",
+        "entry": 3376.0,
+        "peak": 3378.3,
+        "exit_level": 2533.73,
+        "pnl_pct": 0.1,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "THELEELA",
+        "company": "Leela Palaces Hotels & Resorts Ltd.",
+        "industry": "Consumer Services",
+        "rank": 6,
+        "close": 787.5,
+        "ret_6m": 64.1,
+        "ret_12m": 88.1,
+        "daily_move": 2.21,
+        "turnover_cr": 38.9,
+        "entry_date": "2027-01-01",
+        "entry": 778.45,
+        "peak": 787.5,
+        "exit_level": 590.62,
+        "pnl_pct": 1.2,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "CRAFTSMAN",
+        "company": "Craftsman Automation Ltd.",
+        "industry": "Automobile and Auto Components",
+        "rank": 7,
+        "close": 13788.0,
+        "ret_6m": 48.4,
+        "ret_12m": 94.7,
+        "daily_move": 2.09,
+        "turnover_cr": 62.2,
+        "entry_date": "2027-01-01",
+        "entry": 13952.0,
+        "peak": 13788.0,
+        "exit_level": 10341.0,
+        "pnl_pct": -1.2,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "GLENMARK",
+        "company": "Glenmark Pharmaceuticals Ltd.",
+        "industry": "Healthcare",
+        "rank": 8,
+        "close": 3374.7,
+        "ret_6m": 56.3,
+        "ret_12m": 65.0,
+        "daily_move": 1.86,
+        "turnover_cr": 345.2,
+        "entry_date": "2027-01-01",
+        "entry": 3355.0,
+        "peak": 3374.7,
+        "exit_level": 2531.02,
+        "pnl_pct": 0.6,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "CORONA",
+        "company": "CORONA Remedies Limited",
+        "industry": "IPO / Recent Listing",
+        "rank": 9,
+        "close": 2632.5,
+        "ret_6m": 34.6,
+        "ret_12m": 94.3,
+        "daily_move": 2.24,
+        "turnover_cr": 23.4,
+        "entry_date": "2027-01-01",
+        "entry": 2631.0,
+        "peak": 2632.5,
+        "exit_level": 1974.38,
+        "pnl_pct": 0.1,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "GRWRHITECH",
+        "company": "Garware Hi-Tech Films Ltd.",
+        "industry": "Capital Goods",
+        "rank": 10,
+        "close": 7082.5,
+        "ret_6m": 2.6,
+        "ret_12m": 121.0,
+        "daily_move": 2.2,
+        "turnover_cr": 30.6,
+        "entry_date": "2027-01-01",
+        "entry": 7060.0,
+        "peak": 7082.5,
+        "exit_level": 5311.88,
+        "pnl_pct": 0.3,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "LENSKART",
+        "company": "Lenskart Solutions Ltd.",
+        "industry": "Consumer Services",
+        "rank": 11,
+        "close": 730.0,
+        "ret_6m": 37.6,
+        "ret_12m": 56.7,
+        "daily_move": 1.7,
+        "turnover_cr": 312.9,
+        "entry_date": "2027-01-01",
+        "entry": 717.7,
+        "peak": 730.0,
+        "exit_level": 547.5,
+        "pnl_pct": 1.7,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "AUROPHARMA",
+        "company": "Aurobindo Pharma Ltd.",
+        "industry": "Healthcare",
+        "rank": 12,
+        "close": 1913.2,
+        "ret_6m": 23.7,
+        "ret_12m": 57.7,
+        "daily_move": 1.56,
+        "turnover_cr": 228.2,
+        "entry_date": "2027-01-01",
+        "entry": 1922.6,
+        "peak": 1913.2,
+        "exit_level": 1434.9,
+        "pnl_pct": -0.5,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "FORCEMOT",
+        "company": "Force Motors Ltd.",
+        "industry": "Automobile and Auto Components",
+        "rank": 13,
+        "close": 28100.0,
+        "ret_6m": 53.8,
+        "ret_12m": 52.7,
+        "daily_move": 2.05,
+        "turnover_cr": 350.5,
+        "entry_date": "2027-01-01",
+        "entry": 27245.0,
+        "peak": 28100.0,
+        "exit_level": 21075.0,
+        "pnl_pct": 3.1,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "ANTHEM",
+        "company": "Anthem Biosciences Ltd.",
+        "industry": "Healthcare",
+        "rank": 14,
+        "close": 1041.1,
+        "ret_6m": 36.4,
+        "ret_12m": 55.9,
+        "daily_move": 1.94,
+        "turnover_cr": 119.7,
+        "entry_date": "2027-01-01",
+        "entry": 1075.5,
+        "peak": 1041.1,
+        "exit_level": 780.82,
+        "pnl_pct": -3.2,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "NYKAA",
+        "company": "FSN E-Commerce Ventures Ltd.",
+        "industry": "Consumer Services",
+        "rank": 15,
+        "close": 388.25,
+        "ret_6m": 25.8,
+        "ret_12m": 51.2,
+        "daily_move": 1.65,
+        "turnover_cr": 186.6,
+        "entry_date": "2027-01-01",
+        "entry": 384.9,
+        "peak": 388.25,
+        "exit_level": 291.19,
+        "pnl_pct": 0.9,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "FLUOROCHEM",
+        "company": "Gujarat Fluorochemicals Ltd.",
+        "industry": "Chemicals",
+        "rank": 16,
+        "close": 5592.0,
+        "ret_6m": 42.4,
+        "ret_12m": 54.2,
+        "daily_move": 2.12,
+        "turnover_cr": 142.2,
+        "entry_date": "2027-01-01",
+        "entry": 5476.0,
+        "peak": 5592.0,
+        "exit_level": 4194.0,
+        "pnl_pct": 2.1,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "LALPATHLAB",
+        "company": "Dr. Lal Path Labs Ltd.",
+        "industry": "Healthcare",
+        "rank": 17,
+        "close": 1962.5,
+        "ret_6m": 21.5,
+        "ret_12m": 40.5,
+        "daily_move": 1.47,
+        "turnover_cr": 57.8,
+        "entry_date": "2027-01-01",
+        "entry": 1970.0,
+        "peak": 1962.5,
+        "exit_level": 1471.88,
+        "pnl_pct": -0.4,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "EMCURE",
+        "company": "Emcure Pharmaceuticals Ltd.",
+        "industry": "Healthcare",
+        "rank": 20,
+        "close": 2218.1,
+        "ret_6m": 21.4,
+        "ret_12m": 55.8,
+        "daily_move": 1.99,
+        "turnover_cr": 44.0,
+        "entry_date": "2027-01-01",
+        "entry": 2195.6,
+        "peak": 2218.1,
+        "exit_level": 1663.58,
+        "pnl_pct": 1.0,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "SHYAMMETL",
+        "company": "Shyam Metalics and Energy Ltd.",
+        "industry": "Capital Goods",
+        "rank": 22,
+        "close": 1185.9,
+        "ret_6m": 24.5,
+        "ret_12m": 44.2,
+        "daily_move": 1.85,
+        "turnover_cr": 41.6,
+        "entry_date": "2027-01-01",
+        "entry": 1235.0,
+        "peak": 1185.9,
+        "exit_level": 889.43,
+        "pnl_pct": -4.0,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      },
+      {
+        "symbol": "NAZARA",
+        "company": "Nazara Technologies Ltd.",
+        "industry": "Media Entertainment & Publication",
+        "rank": 32,
+        "close": 361.6,
+        "ret_6m": 19.4,
+        "ret_12m": 49.9,
+        "daily_move": 2.17,
+        "turnover_cr": 97.7,
+        "entry_date": "2027-01-01",
+        "entry": 371.75,
+        "peak": 361.6,
+        "exit_level": 271.2,
+        "pnl_pct": -2.7,
+        "room_pct": 33.3,
+        "action": "HOLD"
+      }
+    ],
+    "closed": [],
+    "if_rebalanced_today": {
+      "keep": [
+        "DIVISLAB",
+        "SONACOMS",
+        "ANANDRATHI",
+        "HONASA",
+        "CRAFTSMAN",
+        "GLAND",
+        "THELEELA",
+        "GLENMARK",
+        "CORONA",
+        "GRWRHITECH",
+        "LENSKART",
+        "AUROPHARMA",
+        "ANTHEM",
+        "SHYAMMETL",
+        "FORCEMOT",
+        "NYKAA",
+        "FLUOROCHEM",
+        "LALPATHLAB",
+        "EMCURE",
+        "NAZARA"
+      ],
+      "buy": [],
+      "sell": []
+    },
+    "ranking": [
+      {
+        "symbol": "DIVISLAB",
+        "company": "Divi's Laboratories Ltd.",
+        "industry": "Healthcare",
+        "rank": 1,
+        "close": 13097.0,
+        "ret_6m": 100.9,
+        "ret_12m": 103.1,
+        "daily_move": 2.0,
+        "turnover_cr": 746.3
+      },
+      {
+        "symbol": "SONACOMS",
+        "company": "Sona BLW Precision Forgings Ltd.",
+        "industry": "Automobile and Auto Components",
+        "rank": 2,
+        "close": 1025.3,
+        "ret_6m": 65.5,
+        "ret_12m": 111.3,
+        "daily_move": 2.01,
+        "turnover_cr": 187.4
+      },
+      {
+        "symbol": "ANANDRATHI",
+        "company": "Anand Rathi Wealth Ltd.",
+        "industry": "Financial Services",
+        "rank": 3,
+        "close": 2475.0,
+        "ret_6m": 26.2,
+        "ret_12m": 64.0,
+        "daily_move": 1.14,
+        "turnover_cr": 91.3
+      },
+      {
+        "symbol": "HONASA",
+        "company": "Honasa Consumer Ltd.",
+        "industry": "Fast Moving Consumer Goods",
+        "rank": 4,
+        "close": 604.8,
+        "ret_6m": 30.5,
+        "ret_12m": 123.5,
+        "daily_move": 2.09,
+        "turnover_cr": 133.8
+      },
+      {
+        "symbol": "GLAND",
+        "company": "Gland Pharma Ltd.",
+        "industry": "Healthcare",
+        "rank": 5,
+        "close": 3378.3,
+        "ret_6m": 38.1,
+        "ret_12m": 101.7,
+        "daily_move": 1.96,
+        "turnover_cr": 104.3
+      },
+      {
+        "symbol": "THELEELA",
+        "company": "Leela Palaces Hotels & Resorts Ltd.",
+        "industry": "Consumer Services",
+        "rank": 6,
+        "close": 787.5,
+        "ret_6m": 64.1,
+        "ret_12m": 88.1,
+        "daily_move": 2.21,
+        "turnover_cr": 38.9
+      },
+      {
+        "symbol": "CRAFTSMAN",
+        "company": "Craftsman Automation Ltd.",
+        "industry": "Automobile and Auto Components",
+        "rank": 7,
+        "close": 13788.0,
+        "ret_6m": 48.4,
+        "ret_12m": 94.7,
+        "daily_move": 2.09,
+        "turnover_cr": 62.2
+      },
+      {
+        "symbol": "GLENMARK",
+        "company": "Glenmark Pharmaceuticals Ltd.",
+        "industry": "Healthcare",
+        "rank": 8,
+        "close": 3374.7,
+        "ret_6m": 56.3,
+        "ret_12m": 65.0,
+        "daily_move": 1.86,
+        "turnover_cr": 345.2
+      },
+      {
+        "symbol": "CORONA",
+        "company": "CORONA Remedies Limited",
+        "industry": "IPO / Recent Listing",
+        "rank": 9,
+        "close": 2632.5,
+        "ret_6m": 34.6,
+        "ret_12m": 94.3,
+        "daily_move": 2.24,
+        "turnover_cr": 23.4
+      },
+      {
+        "symbol": "GRWRHITECH",
+        "company": "Garware Hi-Tech Films Ltd.",
+        "industry": "Capital Goods",
+        "rank": 10,
+        "close": 7082.5,
+        "ret_6m": 2.6,
+        "ret_12m": 121.0,
+        "daily_move": 2.2,
+        "turnover_cr": 30.6
+      },
+      {
+        "symbol": "LENSKART",
+        "company": "Lenskart Solutions Ltd.",
+        "industry": "Consumer Services",
+        "rank": 11,
+        "close": 730.0,
+        "ret_6m": 37.6,
+        "ret_12m": 56.7,
+        "daily_move": 1.7,
+        "turnover_cr": 312.9
+      },
+      {
+        "symbol": "AUROPHARMA",
+        "company": "Aurobindo Pharma Ltd.",
+        "industry": "Healthcare",
+        "rank": 12,
+        "close": 1913.2,
+        "ret_6m": 23.7,
+        "ret_12m": 57.7,
+        "daily_move": 1.56,
+        "turnover_cr": 228.2
+      },
+      {
+        "symbol": "FORCEMOT",
+        "company": "Force Motors Ltd.",
+        "industry": "Automobile and Auto Components",
+        "rank": 13,
+        "close": 28100.0,
+        "ret_6m": 53.8,
+        "ret_12m": 52.7,
+        "daily_move": 2.05,
+        "turnover_cr": 350.5
+      },
+      {
+        "symbol": "ANTHEM",
+        "company": "Anthem Biosciences Ltd.",
+        "industry": "Healthcare",
+        "rank": 14,
+        "close": 1041.1,
+        "ret_6m": 36.4,
+        "ret_12m": 55.9,
+        "daily_move": 1.94,
+        "turnover_cr": 119.7
+      },
+      {
+        "symbol": "NYKAA",
+        "company": "FSN E-Commerce Ventures Ltd.",
+        "industry": "Consumer Services",
+        "rank": 15,
+        "close": 388.25,
+        "ret_6m": 25.8,
+        "ret_12m": 51.2,
+        "daily_move": 1.65,
+        "turnover_cr": 186.6
+      },
+      {
+        "symbol": "FLUOROCHEM",
+        "company": "Gujarat Fluorochemicals Ltd.",
+        "industry": "Chemicals",
+        "rank": 16,
+        "close": 5592.0,
+        "ret_6m": 42.4,
+        "ret_12m": 54.2,
+        "daily_move": 2.12,
+        "turnover_cr": 142.2
+      },
+      {
+        "symbol": "LALPATHLAB",
+        "company": "Dr. Lal Path Labs Ltd.",
+        "industry": "Healthcare",
+        "rank": 17,
+        "close": 1962.5,
+        "ret_6m": 21.5,
+        "ret_12m": 40.5,
+        "daily_move": 1.47,
+        "turnover_cr": 57.8
+      },
+      {
+        "symbol": "COFORGE",
+        "company": "Coforge Ltd.",
+        "industry": "Information Technology",
+        "rank": 18,
+        "close": 2271.2,
+        "ret_6m": 66.1,
+        "ret_12m": 28.2,
+        "daily_move": 2.24,
+        "turnover_cr": 432.3
+      },
+      {
+        "symbol": "INDGN",
+        "company": "Indegene Ltd.",
+        "industry": "Healthcare",
+        "rank": 19,
+        "close": 715.7,
+        "ret_6m": 39.9,
+        "ret_12m": 35.1,
+        "daily_move": 1.87,
+        "turnover_cr": 31.7
+      },
+      {
+        "symbol": "EMCURE",
+        "company": "Emcure Pharmaceuticals Ltd.",
+        "industry": "Healthcare",
+        "rank": 20,
+        "close": 2218.1,
+        "ret_6m": 21.4,
+        "ret_12m": 55.8,
+        "daily_move": 1.99,
+        "turnover_cr": 44.0
+      },
+      {
+        "symbol": "NEULANDLAB",
+        "company": "Neuland Laboratories Ltd.",
+        "industry": "Healthcare",
+        "rank": 21,
+        "close": 23305.0,
+        "ret_6m": 24.3,
+        "ret_12m": 52.3,
+        "daily_move": 2.02,
+        "turnover_cr": 94.4
+      },
+      {
+        "symbol": "SHYAMMETL",
+        "company": "Shyam Metalics and Energy Ltd.",
+        "industry": "Capital Goods",
+        "rank": 22,
+        "close": 1185.9,
+        "ret_6m": 24.5,
+        "ret_12m": 44.2,
+        "daily_move": 1.85,
+        "turnover_cr": 41.6
+      },
+      {
+        "symbol": "ARVIND",
+        "company": "Arvind Ltd.",
+        "industry": "Textiles",
+        "rank": 23,
+        "close": 550.3,
+        "ret_6m": -1.0,
+        "ret_12m": 74.5,
+        "daily_move": 2.0,
+        "turnover_cr": 28.7
+      },
+      {
+        "symbol": "GROWW",
+        "company": "Billionbrains Garage Ventures Ltd.",
+        "industry": "Financial Services",
+        "rank": 24,
+        "close": 248.95,
+        "ret_6m": 21.3,
+        "ret_12m": 54.8,
+        "daily_move": 2.13,
+        "turnover_cr": 567.0
+      },
+      {
+        "symbol": "VIJAYA",
+        "company": "Vijaya Diagnostic Centre Ltd.",
+        "industry": "Healthcare",
+        "rank": 25,
+        "close": 1579.1,
+        "ret_6m": 15.4,
+        "ret_12m": 55.8,
+        "daily_move": 2.01,
+        "turnover_cr": 17.9
+      },
+      {
+        "symbol": "INDHOTEL",
+        "company": "Indian Hotels Co. Ltd.",
+        "industry": "Consumer Services",
+        "rank": 26,
+        "close": 911.0,
+        "ret_6m": 26.7,
+        "ret_12m": 23.9,
+        "daily_move": 1.46,
+        "turnover_cr": 310.0
+      },
+      {
+        "symbol": "ACMESOLAR",
+        "company": "ACME Solar Holdings Ltd.",
+        "industry": "Power",
+        "rank": 27,
+        "close": 404.85,
+        "ret_6m": 3.6,
+        "ret_12m": 71.7,
+        "daily_move": 2.2,
+        "turnover_cr": 32.2
+      },
+      {
+        "symbol": "ZYDUSLIFE",
+        "company": "Zydus Lifesciences Ltd.",
+        "industry": "Healthcare",
+        "rank": 28,
+        "close": 1303.0,
+        "ret_6m": 17.6,
+        "ret_12m": 40.6,
+        "daily_move": 1.72,
+        "turnover_cr": 160.0
+      },
+      {
+        "symbol": "METROPOLIS",
+        "company": "Metropolis Healthcare Ltd.",
+        "industry": "Healthcare",
+        "rank": 29,
+        "close": 660.85,
+        "ret_6m": 22.2,
+        "ret_12m": 39.2,
+        "daily_move": 1.87,
+        "turnover_cr": 21.0
+      },
+      {
+        "symbol": "ASAHIINDIA",
+        "company": "Asahi India Glass Ltd.",
+        "industry": "Automobile and Auto Components",
+        "rank": 30,
+        "close": 1168.8,
+        "ret_6m": 37.0,
+        "ret_12m": 18.7,
+        "daily_move": 1.73,
+        "turnover_cr": 11.0
+      },
+      {
+        "symbol": "TORNTPHARM",
+        "company": "Torrent Pharmaceuticals Ltd.",
+        "industry": "Healthcare",
+        "rank": 31,
+        "close": 5130.0,
+        "ret_6m": 10.5,
+        "ret_12m": 35.5,
+        "daily_move": 1.44,
+        "turnover_cr": 151.4
+      },
+      {
+        "symbol": "NAZARA",
+        "company": "Nazara Technologies Ltd.",
+        "industry": "Media Entertainment & Publication",
+        "rank": 32,
+        "close": 361.6,
+        "ret_6m": 19.4,
+        "ret_12m": 49.9,
+        "daily_move": 2.17,
+        "turnover_cr": 97.7
+      },
+      {
+        "symbol": "STARHEALTH",
+        "company": "Star Health and Allied Insurance Company Ltd.",
+        "industry": "Financial Services",
+        "rank": 33,
+        "close": 650.45,
+        "ret_6m": 10.8,
+        "ret_12m": 41.3,
+        "daily_move": 1.69,
+        "turnover_cr": 37.9
+      },
+      {
+        "symbol": "ABB",
+        "company": "ABB India Ltd.",
+        "industry": "Capital Goods",
+        "rank": 34,
+        "close": 7505.0,
+        "ret_6m": 9.5,
+        "ret_12m": 46.5,
+        "daily_move": 1.85,
+        "turnover_cr": 154.5
+      },
+      {
+        "symbol": "PNB",
+        "company": "Punjab National Bank",
+        "industry": "Financial Services",
+        "rank": 35,
+        "close": 141.2,
+        "ret_6m": 31.3,
+        "ret_12m": 20.2,
+        "daily_move": 1.76,
+        "turnover_cr": 316.1
+      },
+      {
+        "symbol": "MEDANTA",
+        "company": "Global Health Ltd.",
+        "industry": "Healthcare",
+        "rank": 36,
+        "close": 1584.5,
+        "ret_6m": 19.4,
+        "ret_12m": 33.4,
+        "daily_move": 1.92,
+        "turnover_cr": 56.1
+      },
+      {
+        "symbol": "HAL",
+        "company": "Hindustan Aeronautics Ltd.",
+        "industry": "Capital Goods",
+        "rank": 37,
+        "close": 5380.5,
+        "ret_6m": 21.6,
+        "ret_12m": 23.3,
+        "daily_move": 1.63,
+        "turnover_cr": 524.4
+      },
+      {
+        "symbol": "SHRIPISTON",
+        "company": "SPR Auto Technologies Ltd.",
+        "industry": "Automobile and Auto Components",
+        "rank": 38,
+        "close": 4716.7,
+        "ret_6m": 7.8,
+        "ret_12m": 48.5,
+        "daily_move": 2.07,
+        "turnover_cr": 54.9
+      },
+      {
+        "symbol": "TVSMOTOR",
+        "company": "TVS Motor Company Ltd.",
+        "industry": "Automobile and Auto Components",
+        "rank": 39,
+        "close": 4399.0,
+        "ret_6m": 25.9,
+        "ret_12m": 19.7,
+        "daily_move": 1.69,
+        "turnover_cr": 335.8
+      },
+      {
+        "symbol": "PHOENIXLTD",
+        "company": "Phoenix Mills Ltd.",
+        "industry": "Realty",
+        "rank": 40,
+        "close": 2392.0,
+        "ret_6m": 18.7,
+        "ret_12m": 30.0,
+        "daily_move": 1.83,
+        "turnover_cr": 182.7
+      }
+    ],
+    "eligible": 316
+  },
   "setups": [
     {
       "symbol": "ATHERENERG",
@@ -13255,7 +14603,14 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Qullamaggie",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 6.6% below 52W high"
+        }
+      ]
     },
     {
       "symbol": "LAURUSLABS",
@@ -13412,7 +14767,14 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 7.8% below 52W high"
+        }
+      ]
     },
     {
       "symbol": "SUDEEPPHRM",
@@ -13569,7 +14931,19 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 3.1% below 52W high"
+        },
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "SAILIFE",
@@ -13711,7 +15085,14 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Qullamaggie",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 8.7% below 52W high"
+        }
+      ]
     },
     {
       "symbol": "AETHER",
@@ -13868,7 +15249,14 @@
         "Mark Minervini"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 2.2% below 52W high"
+        }
+      ]
     },
     {
       "symbol": "SHILPAMED",
@@ -14025,7 +15413,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Qullamaggie",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "RKFORGE",
@@ -14181,7 +15570,19 @@
         "Mark Minervini"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 1.0% below 52W high"
+        },
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +0.9% above pivot on 1.45x volume"
+        }
+      ]
     },
     {
       "symbol": "GREAVESCOT",
@@ -14323,7 +15724,19 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 9.3% below 52W high"
+        },
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "CPPLUS",
@@ -14465,7 +15878,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "ACUTAAS",
@@ -14608,7 +16022,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "INOXINDIA",
@@ -14764,7 +16179,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "GLENMARK",
@@ -14921,7 +16337,14 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "GLAND",
@@ -15078,7 +16501,14 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "PPLPHARMA",
@@ -15235,7 +16665,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "UNIMECH",
@@ -15390,7 +16821,14 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "SANSERA",
@@ -15546,7 +16984,14 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "CRAFTSMAN",
@@ -15702,7 +17147,14 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "CORONA",
@@ -15858,7 +17310,14 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "MOTILALOFS",
@@ -16014,7 +17473,14 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "ICIL",
@@ -16143,7 +17609,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Nicolas Darvas",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "MBAPL",
@@ -16286,7 +17753,14 @@
         "Qullamaggie"
       ],
       "primary_trader": "Nicolas Darvas",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +0.0% above pivot on 3.24x volume"
+        }
+      ]
     },
     {
       "symbol": "SONACOMS",
@@ -16442,7 +17916,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Nicolas Darvas",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "DIVISLAB",
@@ -16586,7 +18061,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "KSHINTL",
@@ -16714,7 +18190,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Nicolas Darvas",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "SYMBIOTEC",
@@ -16871,7 +18348,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "MTARTECH",
@@ -16987,7 +18465,8 @@
         "Mark Minervini"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "PGIL",
@@ -17144,7 +18623,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "THELEELA",
@@ -17301,7 +18781,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "KALYANKJIL",
@@ -17456,7 +18937,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "MCX",
@@ -17611,7 +19093,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "KRISHNADEF",
@@ -17766,7 +19249,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "MEESHO",
@@ -17910,7 +19394,14 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": [
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +1.5% above pivot on 2.69x volume"
+        }
+      ]
     },
     {
       "symbol": "CYIENT",
@@ -18051,7 +19542,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "ENGINERSIN",
@@ -18193,7 +19685,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "QPOWER",
@@ -18335,7 +19828,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "COFORGE",
@@ -18477,7 +19971,8 @@
         "William O'Neil"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "CENTUM",
@@ -18619,7 +20114,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "FLUOROCHEM",
@@ -18762,7 +20258,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "DATAPATTNS",
@@ -18904,7 +20401,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "AKUMS",
@@ -19047,7 +20545,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "SYRMA",
@@ -19175,7 +20674,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "B"
+      "primary_trader_grade": "B",
+      "new_rules": []
     },
     {
       "symbol": "BOSCHLTD",
@@ -19303,7 +20803,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "B"
+      "primary_trader_grade": "B",
+      "new_rules": []
     },
     {
       "symbol": "IVALUE",
@@ -19403,7 +20904,8 @@
       "trader_matches": [],
       "trader_names": [],
       "primary_trader": null,
-      "primary_trader_grade": null
+      "primary_trader_grade": null,
+      "new_rules": []
     },
     {
       "symbol": "GROWW",
@@ -19517,7 +21019,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Nicolas Darvas",
-      "primary_trader_grade": "B"
+      "primary_trader_grade": "B",
+      "new_rules": []
     },
     {
       "symbol": "BEML",
@@ -19647,7 +21150,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "B"
+      "primary_trader_grade": "B",
+      "new_rules": []
     },
     {
       "symbol": "AEGISLOG",
@@ -19715,7 +21219,8 @@
       "trader_matches": [],
       "trader_names": [],
       "primary_trader": null,
-      "primary_trader_grade": null
+      "primary_trader_grade": null,
+      "new_rules": []
     },
     {
       "symbol": "LUMAXTECH",
@@ -19783,7 +21288,8 @@
       "trader_matches": [],
       "trader_names": [],
       "primary_trader": null,
-      "primary_trader_grade": null
+      "primary_trader_grade": null,
+      "new_rules": []
     },
     {
       "symbol": "FORCEMOT",
@@ -19851,7 +21357,14 @@
       "trader_matches": [],
       "trader_names": [],
       "primary_trader": null,
-      "primary_trader_grade": null
+      "primary_trader_grade": null,
+      "new_rules": [
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +3.2% above pivot on 1.54x volume"
+        }
+      ]
     },
     {
       "symbol": "URBANCO",
@@ -19919,7 +21432,14 @@
       "trader_matches": [],
       "trader_names": [],
       "primary_trader": null,
-      "primary_trader_grade": null
+      "primary_trader_grade": null,
+      "new_rules": [
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +1.8% above pivot on 1.88x volume"
+        }
+      ]
     }
   ],
   "breakout_ready": [
@@ -20078,7 +21598,19 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 3.1% below 52W high"
+        },
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "AETHER",
@@ -20235,7 +21767,14 @@
         "Mark Minervini"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 2.2% below 52W high"
+        }
+      ]
     },
     {
       "symbol": "RKFORGE",
@@ -20391,7 +21930,19 @@
         "Mark Minervini"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 1.0% below 52W high"
+        },
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +0.9% above pivot on 1.45x volume"
+        }
+      ]
     },
     {
       "symbol": "GLENMARK",
@@ -20548,7 +22099,14 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "PPLPHARMA",
@@ -20705,7 +22263,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "MOTILALOFS",
@@ -20861,7 +22420,14 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "ICIL",
@@ -20990,7 +22556,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Nicolas Darvas",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "MBAPL",
@@ -21133,7 +22700,14 @@
         "Qullamaggie"
       ],
       "primary_trader": "Nicolas Darvas",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +0.0% above pivot on 3.24x volume"
+        }
+      ]
     },
     {
       "symbol": "SONACOMS",
@@ -21289,7 +22863,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Nicolas Darvas",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "DIVISLAB",
@@ -21433,7 +23008,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "KSHINTL",
@@ -21561,7 +23137,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Nicolas Darvas",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "SYMBIOTEC",
@@ -21718,7 +23295,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "THELEELA",
@@ -21875,7 +23453,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "MEESHO",
@@ -22019,7 +23598,14 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": [
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +1.5% above pivot on 2.69x volume"
+        }
+      ]
     },
     {
       "symbol": "ENGINERSIN",
@@ -22161,7 +23747,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "QPOWER",
@@ -22303,7 +23890,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "COFORGE",
@@ -22445,7 +24033,8 @@
         "William O'Neil"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "FLUOROCHEM",
@@ -22588,7 +24177,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "IVALUE",
@@ -22688,7 +24278,8 @@
       "trader_matches": [],
       "trader_names": [],
       "primary_trader": null,
-      "primary_trader_grade": null
+      "primary_trader_grade": null,
+      "new_rules": []
     },
     {
       "symbol": "GROWW",
@@ -22802,7 +24393,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Nicolas Darvas",
-      "primary_trader_grade": "B"
+      "primary_trader_grade": "B",
+      "new_rules": []
     },
     {
       "symbol": "BEML",
@@ -22932,7 +24524,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "B"
+      "primary_trader_grade": "B",
+      "new_rules": []
     }
   ],
   "pocket_pivots": [],
@@ -23076,7 +24669,14 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Qullamaggie",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 6.6% below 52W high"
+        }
+      ]
     },
     {
       "symbol": "LAURUSLABS",
@@ -23233,7 +24833,14 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 7.8% below 52W high"
+        }
+      ]
     },
     {
       "symbol": "SAILIFE",
@@ -23375,7 +24982,14 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Qullamaggie",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 8.7% below 52W high"
+        }
+      ]
     },
     {
       "symbol": "SHILPAMED",
@@ -23532,7 +25146,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Qullamaggie",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "GREAVESCOT",
@@ -23674,7 +25289,19 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "qullamaggie",
+          "name": "Qullamaggie",
+          "why": "A+ and 9.3% below 52W high"
+        },
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "CPPLUS",
@@ -23816,7 +25443,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "ACUTAAS",
@@ -23959,7 +25587,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "INOXINDIA",
@@ -24115,7 +25744,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": []
     },
     {
       "symbol": "GLAND",
@@ -24272,7 +25902,14 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "UNIMECH",
@@ -24427,7 +26064,14 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "SANSERA",
@@ -24583,7 +26227,14 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "CRAFTSMAN",
@@ -24739,7 +26390,14 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "CORONA",
@@ -24895,7 +26553,14 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A+"
+      "primary_trader_grade": "A+",
+      "new_rules": [
+        {
+          "key": "minervini",
+          "name": "Minervini",
+          "why": "A+ (rule unchanged)"
+        }
+      ]
     },
     {
       "symbol": "MTARTECH",
@@ -25011,7 +26676,8 @@
         "Mark Minervini"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "PGIL",
@@ -25168,7 +26834,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "KALYANKJIL",
@@ -25323,7 +26990,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "MCX",
@@ -25478,7 +27146,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "KRISHNADEF",
@@ -25633,7 +27302,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "CYIENT",
@@ -25774,7 +27444,8 @@
         "Qullamaggie"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "CENTUM",
@@ -25916,7 +27587,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "DATAPATTNS",
@@ -26058,7 +27730,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "AKUMS",
@@ -26201,7 +27874,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "Mark Minervini",
-      "primary_trader_grade": "A"
+      "primary_trader_grade": "A",
+      "new_rules": []
     },
     {
       "symbol": "SYRMA",
@@ -26329,7 +28003,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "B"
+      "primary_trader_grade": "B",
+      "new_rules": []
     },
     {
       "symbol": "BOSCHLTD",
@@ -26457,7 +28132,8 @@
         "Nicolas Darvas"
       ],
       "primary_trader": "William O'Neil",
-      "primary_trader_grade": "B"
+      "primary_trader_grade": "B",
+      "new_rules": []
     }
   ],
   "extended_watchlist": [
@@ -26527,7 +28203,8 @@
       "trader_matches": [],
       "trader_names": [],
       "primary_trader": null,
-      "primary_trader_grade": null
+      "primary_trader_grade": null,
+      "new_rules": []
     },
     {
       "symbol": "LUMAXTECH",
@@ -26595,7 +28272,8 @@
       "trader_matches": [],
       "trader_names": [],
       "primary_trader": null,
-      "primary_trader_grade": null
+      "primary_trader_grade": null,
+      "new_rules": []
     },
     {
       "symbol": "FORCEMOT",
@@ -26663,7 +28341,14 @@
       "trader_matches": [],
       "trader_names": [],
       "primary_trader": null,
-      "primary_trader_grade": null
+      "primary_trader_grade": null,
+      "new_rules": [
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +3.2% above pivot on 1.54x volume"
+        }
+      ]
     },
     {
       "symbol": "URBANCO",
@@ -26731,7 +28416,14 @@
       "trader_matches": [],
       "trader_names": [],
       "primary_trader": null,
-      "primary_trader_grade": null
+      "primary_trader_grade": null,
+      "new_rules": [
+        {
+          "key": "oneil",
+          "name": "O'Neil",
+          "why": "Broke out +1.8% above pivot on 1.88x volume"
+        }
+      ]
     }
   ]
 }
